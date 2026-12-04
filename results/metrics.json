@@ -2999,5 +2999,764 @@
       "test_by_sex": "results/figures/test_by_sex.png",
       "test_confusion_final": "results/figures/test_confusion_final.png"
     }
+  },
+  "phase5_failure": {
+    "data": "held-out test set; final model and threshold unchanged from Phase 4",
+    "check_f1_matches_phase4": 0.7235,
+    "min_positives_to_judge": 30,
+    "f1_ci": {
+      "method": "95% percentile bootstrap within each group",
+      "n_resamples": 500,
+      "random_state": 42
+    },
+    "by_group": {
+      "age_group": [
+        {
+          "group": "17-24",
+          "n": 2862,
+          "n_positive": 32,
+          "actual_positive_rate": 0.0112,
+          "selection_rate": 0.0045,
+          "precision": 1.0,
+          "recall": 0.4062,
+          "f1": 0.5778,
+          "f1_95ci": [
+            0.3902,
+            0.7273
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "25-34",
+          "n": 4098,
+          "n_positive": 688,
+          "actual_positive_rate": 0.1679,
+          "selection_rate": 0.1471,
+          "precision": 0.6949,
+          "recall": 0.609,
+          "f1": 0.6491,
+          "f1_95ci": [
+            0.6173,
+            0.6791
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "35-44",
+          "n": 4042,
+          "n_positive": 1356,
+          "actual_positive_rate": 0.3355,
+          "selection_rate": 0.3889,
+          "precision": 0.6858,
+          "recall": 0.795,
+          "f1": 0.7363,
+          "f1_95ci": [
+            0.7185,
+            0.7536
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "45-54",
+          "n": 2918,
+          "n_positive": 1107,
+          "actual_positive_rate": 0.3794,
+          "selection_rate": 0.4565,
+          "precision": 0.6937,
+          "recall": 0.8347,
+          "f1": 0.7577,
+          "f1_95ci": [
+            0.7378,
+            0.7753
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "55-64",
+          "n": 1610,
+          "n_positive": 512,
+          "actual_positive_rate": 0.318,
+          "selection_rate": 0.3658,
+          "precision": 0.6757,
+          "recall": 0.7773,
+          "f1": 0.723,
+          "f1_95ci": [
+            0.6926,
+            0.7511
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "65+",
+          "n": 751,
+          "n_positive": 151,
+          "actual_positive_rate": 0.2011,
+          "selection_rate": 0.1558,
+          "precision": 0.7521,
+          "recall": 0.5828,
+          "f1": 0.6567,
+          "f1_95ci": [
+            0.5882,
+            0.7194
+          ],
+          "enough_data": true
+        }
+      ],
+      "education": [
+        {
+          "group": "1-8 No HS diploma",
+          "n": 2155,
+          "n_positive": 122,
+          "actual_positive_rate": 0.0566,
+          "selection_rate": 0.019,
+          "precision": 0.7561,
+          "recall": 0.2541,
+          "f1": 0.3804,
+          "f1_95ci": [
+            0.2778,
+            0.4688
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "9 HS-grad",
+          "n": 5283,
+          "n_positive": 828,
+          "actual_positive_rate": 0.1567,
+          "selection_rate": 0.1372,
+          "precision": 0.5972,
+          "recall": 0.5229,
+          "f1": 0.5576,
+          "f1_95ci": [
+            0.5253,
+            0.5851
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "10 Some-college",
+          "n": 3587,
+          "n_positive": 676,
+          "actual_positive_rate": 0.1885,
+          "selection_rate": 0.2289,
+          "precision": 0.6041,
+          "recall": 0.7337,
+          "f1": 0.6627,
+          "f1_95ci": [
+            0.6352,
+            0.6876
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "11-12 Associate",
+          "n": 1213,
+          "n_positive": 309,
+          "actual_positive_rate": 0.2547,
+          "selection_rate": 0.3034,
+          "precision": 0.6359,
+          "recall": 0.7573,
+          "f1": 0.6913,
+          "f1_95ci": [
+            0.6483,
+            0.7313
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "13 Bachelors",
+          "n": 2670,
+          "n_positive": 1092,
+          "actual_positive_rate": 0.409,
+          "selection_rate": 0.4921,
+          "precision": 0.7367,
+          "recall": 0.8864,
+          "f1": 0.8047,
+          "f1_95ci": [
+            0.7871,
+            0.8205
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "14 Masters",
+          "n": 934,
+          "n_positive": 500,
+          "actual_positive_rate": 0.5353,
+          "selection_rate": 0.6231,
+          "precision": 0.7646,
+          "recall": 0.89,
+          "f1": 0.8226,
+          "f1_95ci": [
+            0.7968,
+            0.8458
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "15-16 Prof-school/Doctorate",
+          "n": 439,
+          "n_positive": 319,
+          "actual_positive_rate": 0.7267,
+          "selection_rate": 0.8542,
+          "precision": 0.8347,
+          "recall": 0.9812,
+          "f1": 0.902,
+          "f1_95ci": [
+            0.8767,
+            0.9274
+          ],
+          "enough_data": true
+        }
+      ],
+      "occupation": [
+        {
+          "group": "Exec-managerial",
+          "n": 2020,
+          "n_positive": 940,
+          "actual_positive_rate": 0.4653,
+          "selection_rate": 0.5629,
+          "precision": 0.7511,
+          "recall": 0.9085,
+          "f1": 0.8223,
+          "f1_95ci": [
+            0.802,
+            0.8402
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Prof-specialty",
+          "n": 2032,
+          "n_positive": 925,
+          "actual_positive_rate": 0.4552,
+          "selection_rate": 0.5212,
+          "precision": 0.7602,
+          "recall": 0.8703,
+          "f1": 0.8115,
+          "f1_95ci": [
+            0.7932,
+            0.8282
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Tech-support",
+          "n": 518,
+          "n_positive": 137,
+          "actual_positive_rate": 0.2645,
+          "selection_rate": 0.3533,
+          "precision": 0.6393,
+          "recall": 0.854,
+          "f1": 0.7312,
+          "f1_95ci": [
+            0.6769,
+            0.7812
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Sales",
+          "n": 1854,
+          "n_positive": 492,
+          "actual_positive_rate": 0.2654,
+          "selection_rate": 0.3236,
+          "precision": 0.6633,
+          "recall": 0.8089,
+          "f1": 0.7289,
+          "f1_95ci": [
+            0.7009,
+            0.7575
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Protective-serv",
+          "n": 334,
+          "n_positive": 97,
+          "actual_positive_rate": 0.2904,
+          "selection_rate": 0.3713,
+          "precision": 0.6048,
+          "recall": 0.7732,
+          "f1": 0.6787,
+          "f1_95ci": [
+            0.602,
+            0.7473
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Armed-Forces",
+          "n": 6,
+          "n_positive": 4,
+          "actual_positive_rate": 0.6667,
+          "selection_rate": 0.3333,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "f1_95ci": [
+            0.0,
+            1.0
+          ],
+          "enough_data": false
+        },
+        {
+          "group": "Adm-clerical",
+          "n": 1841,
+          "n_positive": 261,
+          "actual_positive_rate": 0.1418,
+          "selection_rate": 0.1684,
+          "precision": 0.6129,
+          "recall": 0.728,
+          "f1": 0.6655,
+          "f1_95ci": [
+            0.6223,
+            0.7105
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Craft-repair",
+          "n": 2013,
+          "n_positive": 454,
+          "actual_positive_rate": 0.2255,
+          "selection_rate": 0.2067,
+          "precision": 0.601,
+          "recall": 0.5507,
+          "f1": 0.5747,
+          "f1_95ci": [
+            0.5343,
+            0.6115
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Machine-op-inspct",
+          "n": 1020,
+          "n_positive": 122,
+          "actual_positive_rate": 0.1196,
+          "selection_rate": 0.0833,
+          "precision": 0.6471,
+          "recall": 0.4508,
+          "f1": 0.5314,
+          "f1_95ci": [
+            0.453,
+            0.6114
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Transport-moving",
+          "n": 758,
+          "n_positive": 161,
+          "actual_positive_rate": 0.2124,
+          "selection_rate": 0.2111,
+          "precision": 0.5125,
+          "recall": 0.5093,
+          "f1": 0.5109,
+          "f1_95ci": [
+            0.4434,
+            0.5744
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Missing",
+          "n": 966,
+          "n_positive": 74,
+          "actual_positive_rate": 0.0766,
+          "selection_rate": 0.0704,
+          "precision": 0.5294,
+          "recall": 0.4865,
+          "f1": 0.507,
+          "f1_95ci": [
+            0.4,
+            0.6014
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Other-service",
+          "n": 1628,
+          "n_positive": 67,
+          "actual_positive_rate": 0.0412,
+          "selection_rate": 0.0166,
+          "precision": 0.8519,
+          "recall": 0.3433,
+          "f1": 0.4894,
+          "f1_95ci": [
+            0.3645,
+            0.5977
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Farming-fishing",
+          "n": 496,
+          "n_positive": 58,
+          "actual_positive_rate": 0.1169,
+          "selection_rate": 0.0625,
+          "precision": 0.6452,
+          "recall": 0.3448,
+          "f1": 0.4494,
+          "f1_95ci": [
+            0.3141,
+            0.5556
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Handlers-cleaners",
+          "n": 702,
+          "n_positive": 52,
+          "actual_positive_rate": 0.0741,
+          "selection_rate": 0.0342,
+          "precision": 0.5417,
+          "recall": 0.25,
+          "f1": 0.3421,
+          "f1_95ci": [
+            0.2,
+            0.4634
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Priv-house-serv",
+          "n": 93,
+          "n_positive": 2,
+          "actual_positive_rate": 0.0215,
+          "selection_rate": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "f1_95ci": [
+            0.0,
+            0.0
+          ],
+          "enough_data": false
+        }
+      ],
+      "hours_per_week": [
+        {
+          "group": "1-19",
+          "n": 887,
+          "n_positive": 72,
+          "actual_positive_rate": 0.0812,
+          "selection_rate": 0.0631,
+          "precision": 0.7143,
+          "recall": 0.5556,
+          "f1": 0.625,
+          "f1_95ci": [
+            0.5169,
+            0.7194
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "20-34",
+          "n": 1925,
+          "n_positive": 121,
+          "actual_positive_rate": 0.0629,
+          "selection_rate": 0.0597,
+          "precision": 0.6609,
+          "recall": 0.6281,
+          "f1": 0.6441,
+          "f1_95ci": [
+            0.5687,
+            0.708
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "35-40",
+          "n": 8698,
+          "n_positive": 1767,
+          "actual_positive_rate": 0.2032,
+          "selection_rate": 0.2121,
+          "precision": 0.6808,
+          "recall": 0.7108,
+          "f1": 0.6955,
+          "f1_95ci": [
+            0.6785,
+            0.7123
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "41-49",
+          "n": 1552,
+          "n_positive": 542,
+          "actual_positive_rate": 0.3492,
+          "selection_rate": 0.4021,
+          "precision": 0.6939,
+          "recall": 0.7989,
+          "f1": 0.7427,
+          "f1_95ci": [
+            0.714,
+            0.7699
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "50-59",
+          "n": 1951,
+          "n_positive": 843,
+          "actual_positive_rate": 0.4321,
+          "selection_rate": 0.5023,
+          "precision": 0.7235,
+          "recall": 0.841,
+          "f1": 0.7778,
+          "f1_95ci": [
+            0.7538,
+            0.7986
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "60+",
+          "n": 1268,
+          "n_positive": 501,
+          "actual_positive_rate": 0.3951,
+          "selection_rate": 0.4779,
+          "precision": 0.67,
+          "recall": 0.8104,
+          "f1": 0.7335,
+          "f1_95ci": [
+            0.7026,
+            0.7606
+          ],
+          "enough_data": true
+        }
+      ],
+      "race": [
+        {
+          "group": "Other",
+          "n": 135,
+          "n_positive": 25,
+          "actual_positive_rate": 0.1852,
+          "selection_rate": 0.1333,
+          "precision": 0.8889,
+          "recall": 0.64,
+          "f1": 0.7442,
+          "f1_95ci": [
+            0.5714,
+            0.875
+          ],
+          "enough_data": false
+        },
+        {
+          "group": "White",
+          "n": 13946,
+          "n_positive": 3490,
+          "actual_positive_rate": 0.2503,
+          "selection_rate": 0.2757,
+          "precision": 0.6928,
+          "recall": 0.7633,
+          "f1": 0.7264,
+          "f1_95ci": [
+            0.7142,
+            0.7381
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Asian-Pac-Islander",
+          "n": 480,
+          "n_positive": 133,
+          "actual_positive_rate": 0.2771,
+          "selection_rate": 0.3021,
+          "precision": 0.6759,
+          "recall": 0.7368,
+          "f1": 0.705,
+          "f1_95ci": [
+            0.6345,
+            0.7618
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Black",
+          "n": 1561,
+          "n_positive": 179,
+          "actual_positive_rate": 0.1147,
+          "selection_rate": 0.1236,
+          "precision": 0.658,
+          "recall": 0.7095,
+          "f1": 0.6828,
+          "f1_95ci": [
+            0.6264,
+            0.7344
+          ],
+          "enough_data": true
+        },
+        {
+          "group": "Amer-Indian-Eskimo",
+          "n": 159,
+          "n_positive": 19,
+          "actual_positive_rate": 0.1195,
+          "selection_rate": 0.1572,
+          "precision": 0.6,
+          "recall": 0.7895,
+          "f1": 0.6818,
+          "f1_95ci": [
+            0.4831,
+            0.821
+          ],
+          "enough_data": false
+        }
+      ]
+    },
+    "weakest_groups_by_f1": [
+      {
+        "dimension": "occupation",
+        "group": "Handlers-cleaners",
+        "n": 702,
+        "n_positive": 52,
+        "actual_positive_rate": 0.0741,
+        "selection_rate": 0.0342,
+        "precision": 0.5417,
+        "recall": 0.25,
+        "f1": 0.3421,
+        "f1_95ci": [
+          0.2,
+          0.4634
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "education",
+        "group": "1-8 No HS diploma",
+        "n": 2155,
+        "n_positive": 122,
+        "actual_positive_rate": 0.0566,
+        "selection_rate": 0.019,
+        "precision": 0.7561,
+        "recall": 0.2541,
+        "f1": 0.3804,
+        "f1_95ci": [
+          0.2778,
+          0.4688
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "occupation",
+        "group": "Farming-fishing",
+        "n": 496,
+        "n_positive": 58,
+        "actual_positive_rate": 0.1169,
+        "selection_rate": 0.0625,
+        "precision": 0.6452,
+        "recall": 0.3448,
+        "f1": 0.4494,
+        "f1_95ci": [
+          0.3141,
+          0.5556
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "occupation",
+        "group": "Other-service",
+        "n": 1628,
+        "n_positive": 67,
+        "actual_positive_rate": 0.0412,
+        "selection_rate": 0.0166,
+        "precision": 0.8519,
+        "recall": 0.3433,
+        "f1": 0.4894,
+        "f1_95ci": [
+          0.3645,
+          0.5977
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "occupation",
+        "group": "Missing",
+        "n": 966,
+        "n_positive": 74,
+        "actual_positive_rate": 0.0766,
+        "selection_rate": 0.0704,
+        "precision": 0.5294,
+        "recall": 0.4865,
+        "f1": 0.507,
+        "f1_95ci": [
+          0.4,
+          0.6014
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "occupation",
+        "group": "Transport-moving",
+        "n": 758,
+        "n_positive": 161,
+        "actual_positive_rate": 0.2124,
+        "selection_rate": 0.2111,
+        "precision": 0.5125,
+        "recall": 0.5093,
+        "f1": 0.5109,
+        "f1_95ci": [
+          0.4434,
+          0.5744
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "occupation",
+        "group": "Machine-op-inspct",
+        "n": 1020,
+        "n_positive": 122,
+        "actual_positive_rate": 0.1196,
+        "selection_rate": 0.0833,
+        "precision": 0.6471,
+        "recall": 0.4508,
+        "f1": 0.5314,
+        "f1_95ci": [
+          0.453,
+          0.6114
+        ],
+        "enough_data": true
+      },
+      {
+        "dimension": "education",
+        "group": "9 HS-grad",
+        "n": 5283,
+        "n_positive": 828,
+        "actual_positive_rate": 0.1567,
+        "selection_rate": 0.1372,
+        "precision": 0.5972,
+        "recall": 0.5229,
+        "f1": 0.5576,
+        "f1_95ci": [
+          0.5253,
+          0.5851
+        ],
+        "enough_data": true
+      }
+    ],
+    "errors_sample": {
+      "path": "results/errors_sample.csv",
+      "n_false_positive": 10,
+      "n_false_negative": 10,
+      "fp_probability_range": [
+        0.8634,
+        0.9875
+      ],
+      "fn_probability_range": [
+        0.0005,
+        0.0116
+      ],
+      "total_false_positives": 1306,
+      "total_false_negatives": 926
+    },
+    "figures": {
+      "failure_by_age_group": "results/figures/failure_by_age_group.png",
+      "failure_by_education": "results/figures/failure_by_education.png",
+      "failure_by_occupation": "results/figures/failure_by_occupation.png",
+      "failure_by_hours_per_week": "results/figures/failure_by_hours_per_week.png",
+      "failure_by_race": "results/figures/failure_by_race.png"
+    }
   }
 }

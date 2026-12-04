@@ -160,7 +160,8 @@ def main() -> int:
         color = ORANGE if k == FINAL else BLUE
         ax.barh(yi, f1, color=color, height=0.65)
         ax.errorbar(f1, yi, xerr=[[f1 - lo], [hi - f1]], color=TEXT_SECONDARY, lw=1, capsize=3)
-        ax.text(hi + 0.01, yi, f"{f1:.3f}", va="center", fontsize=8.5, color=TEXT)
+        # 4 decimals = the stored value; avoids rounding an already-rounded number.
+        ax.text(hi + 0.01, yi, f"{f1:.4f}", va="center", fontsize=8.5, color=TEXT)
     ax.set_yticks(ys, [results[k]["label"] for k in order])
     ax.set_xlim(0, 1)
     ax.grid(axis="y", visible=False)

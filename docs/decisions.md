@@ -99,7 +99,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   education levels in a single column. One-hot encoding `education` would add
   16 redundant columns.
 
-### D8. Use `sex` and `race` only for fairness analysis — Implemented (config), analysis Planned (Phase 5)
+### D8. Use `sex` and `race` only for fairness analysis — Implemented (config; analysis in D22, D23, D24)
 - **Decision:** `sex` and `race` are never model inputs. They are kept in the
   data only to compare model performance across groups.
 - **Why:** Predicting income from protected attributes would build historical
@@ -122,7 +122,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   of the performance depends on them, and how well the model works for someone
   who has no investment income on record.
 
-### D16. Fairness ablation without `relationship` (proxy for sex) — Models trained (Phase 3), fairness comparison Planned (Phase 5)
+### D16. Fairness ablation without `relationship` (proxy for sex) — Implemented (Phases 3, 3b and 4; results in D22 and D23)
 - **Decision:** Train a third version of the chosen model without
   `relationship`, keeping `marital_status`. In Phase 5, compare it with the main
   model on (a) overall F1, precision, recall, PR-AUC and ROC-AUC, and (b) the
@@ -297,7 +297,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
     was adjusted after seeing test results.
   - Re-running the script reproduces the same numbers. "Used once" means that
     no decision was made after looking at the test results.
-- **Result:** the final model reaches test F1 **0.724** (95% CI 0.712–0.735),
+- **Result:** the final model reaches test F1 **0.7235** (95% CI 0.712–0.735),
   precision 0.691, recall 0.759, PR-AUC 0.828, ROC-AUC 0.928. This is 0.010
   below its CV F1 (0.733), which fits the small optimism described in D20.
   It is clearly above baseline (c) (0.583, CI 0.570–0.597) and logistic
@@ -305,6 +305,100 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   male–female recall gap on the test set is +0.070 (CV: +0.076).
   HGB no_relationship has the same overall F1 (0.723) but a larger recall gap
   (+0.124), which confirms the D22 finding on unseen data.
+
+### D24. How we look for failures by subgroup — Implemented (Phase 5)
+- **Decision:** On the test set, with the final model and threshold unchanged,
+  report precision, recall and F1 by age group, education, occupation, weekly
+  hours and race (`scripts/05_failure_analysis.py`). Each group also gets its
+  size, its number of actual >50K, its base rate, and a 95% bootstrap interval
+  for F1 (500 resamples). Groups with fewer than 30 actual >50K are flagged
+  "too few to judge" and excluded from the "weakest groups" list.
+- **Why:** A single overall F1 hides where the model breaks. Small groups give
+  very noisy F1 (for example, Armed-Forces has 4 positives and an F1 interval
+  of 0–1), so ranking them would only highlight noise. Grouping is done on the
+  original columns, so any reader can repeat the analysis.
+- **Consistency check:** the script re-creates the final model through the
+  safe `predict()` path and stops if its test F1 does not match Phase 4. This
+  guarantees that the analysis describes the same predictions.
+- **Findings (test set; overall F1 0.7235, P 0.691, R 0.759):**
+  - The weakest groups are those where >50K is rare, and the model fails there
+    mainly by **missing high earners (low recall)**, not by false alarms:
+
+    | Group | n | Actual >50K | Base rate | Precision | Recall | F1 |
+    |---|---|---|---|---|---|---|
+    | Occupation: Handlers-cleaners | 702 | 52 | 7.4% | 0.542 | 0.250 | 0.342 |
+    | Education: 1–8 (no HS diploma) | 2,155 | 122 | 5.7% | 0.756 | 0.254 | 0.380 |
+    | Occupation: Farming-fishing | 496 | 58 | 11.7% | 0.645 | 0.345 | 0.449 |
+    | Occupation: Other-service | 1,628 | 67 | 4.1% | 0.852 | 0.343 | 0.489 |
+    | Occupation: Missing | 966 | 74 | 7.7% | 0.529 | 0.486 | 0.507 |
+    | Occupation: Transport-moving | 758 | 161 | 21.2% | 0.512 | 0.509 | 0.511 |
+    | Occupation: Machine-op-inspct | 1,020 | 122 | 12.0% | 0.647 | 0.451 | 0.531 |
+    | Education: 9 (HS-grad) | 5,283 | 828 | 15.7% | 0.597 | 0.523 | 0.558 |
+
+  - Age: the youngest (17–24: recall 0.41, only 32 positives) and the oldest
+    (65+: recall 0.58) are missed most often. Ages 35–64 are above average.
+  - Hours: people working under 35 hours/week have lower F1 (0.62–0.64)
+    than those working 41+ hours (0.73–0.78).
+  - Education: performance rises steadily with education, from F1 0.38 (no
+    HS diploma) to 0.90 (Prof-school/Doctorate).
+  - Race: F1 ranges from 0.68 (Black, Amer-Indian-Eskimo) to 0.73 (White).
+    The intervals overlap, and Amer-Indian-Eskimo (19 positives) and Other
+    (25 positives) are too small to judge.
+- **Interpretation:** The model learned the typical profile of a high earner
+  (married, degree, managerial or professional job, 40+ hours, middle age).
+  People who earn >50K *without* that profile are the ones it misses. This is
+  the main failure mode to explain to users: a "<=50K" prediction is least
+  reliable for people in low-income occupations and education levels.
+
+### D25. Unexpected input to predict(): fail loudly on unusable values, handle known gaps safely — Implemented (Phase 5)
+- **Decision:** `src/adult_ml/predict.py` validates every request before the
+  model sees it:
+
+  | Input problem | Handling |
+  |---|---|
+  | Required field absent | `InputValidationError` naming the field (and row) |
+  | Numeric field not a number (`age="abc"`, `True`, a list) | `InputValidationError` |
+  | Numeric field missing, `"?"`, empty, NaN or infinite | `InputValidationError` |
+  | Numeric field outside the allowed range (`age=-5`, `hours_per_week=200`) | `InputValidationError` showing the allowed range |
+  | Numeric field allowed but outside the training range (e.g. `age=110`) | prediction + warning ("extrapolation") |
+  | Categorical field `"?"`, empty, `None` or NaN | treated as `Missing`, as in training + warning |
+  | Category never seen in training (`workclass="Space-agency"`) | treated as an infrequent category + warning |
+  | Categorical field not text (`workclass=5`) | `InputValidationError` |
+  | Extra fields (`sex`, `race`, `fnlwgt`) | ignored + warning; they cannot change the prediction |
+  | Empty input or wrong container type | `InputValidationError` |
+
+  All problems in one request are collected and reported together. Text
+  numbers (`"39"`) and extra spaces (`" Private "`) are accepted, because they
+  are unambiguous.
+- **Why:**
+  - **Numbers fail loudly, categories degrade safely.** A wrong or missing
+    number (for example a negative age) usually means a bug or a data-entry
+    error. Imputing it silently would give a confident-looking prediction built
+    on made-up data.
+  - A missing or new category is a normal situation that training already
+    covered. 7% of the training rows had missing categories (D5), and rare
+    categories were merged into an infrequent bucket (D18). So the model has a
+    sensible way to handle them, and a warning tells the caller.
+  - The allowed ranges come from `config.NUMERIC_RANGES` (for example
+    `hours_per_week` 1–99, which is also the census coding limit).
+  - Warnings for extrapolation make clear when a prediction rests on
+    inputs unlike anything in training.
+- **Tests:** `tests/test_predict.py` (38 cases) covers each row of the table,
+  plus a test that re-creates the real final model and reproduces the Phase 4
+  test F1 exactly. All 53 tests in the project pass.
+
+### D26. A sample of confident errors is saved for manual reading — Implemented (Phase 5)
+- **Decision:** `results/errors_sample.csv` stores the 10 test rows with the
+  highest predicted probability among false positives (predicted >50K,
+  actually <=50K) and the 10 with the lowest probability among false
+  negatives (predicted <=50K, actually >50K). It includes every original
+  column (including `sex`, `race` and `fnlwgt`, which the model does not use),
+  the predicted probability, and the row's position in `adult.test`.
+- **Why:** Aggregate tables show *where* the model fails. Reading individual
+  confident mistakes helps explain *why*, and can reveal label noise. The
+  project owner reads these rows and draws the conclusions; the script does not
+  interpret them. The 20 rows come from a public CC BY 4.0 dataset with no
+  names or IDs, so they are safe to publish.
 
 ### D19. Hyperparameters are tuned by CV PR-AUC — Implemented (Phase 3)
 - **Decision:** `GridSearchCV` with the same 5 folds, scoring

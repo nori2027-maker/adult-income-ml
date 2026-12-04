@@ -1,0 +1,21 @@
+test_row,error_type,age,workclass,fnlwgt,education,education_num,marital_status,occupation,relationship,race,sex,capital_gain,capital_loss,hours_per_week,native_country,actual,probability_over_50k,predicted
+3605,"confident false positive (predicted >50K, actually <=50K)",36,Self-emp-not-inc,240191,HS-grad,9,Married-civ-spouse,Exec-managerial,Husband,Asian-Pac-Islander,Male,41310,0,90,South,<=50K,0.9875,>50K
+13783,"confident false positive (predicted >50K, actually <=50K)",51,Private,183200,Some-college,10,Married-civ-spouse,Exec-managerial,Husband,White,Male,0,1902,40,United-States,<=50K,0.9716,>50K
+6706,"confident false positive (predicted >50K, actually <=50K)",67,Private,227113,Masters,14,Married-civ-spouse,Prof-specialty,Husband,White,Male,0,2457,40,United-States,<=50K,0.9398,>50K
+2926,"confident false positive (predicted >50K, actually <=50K)",65,Self-emp-not-inc,176835,Masters,14,Married-spouse-absent,Prof-specialty,Not-in-family,White,Female,7978,0,40,United-States,<=50K,0.9328,>50K
+11265,"confident false positive (predicted >50K, actually <=50K)",38,Private,99783,Assoc-voc,11,Married-civ-spouse,Other-service,Wife,White,Female,0,1902,40,United-States,<=50K,0.9203,>50K
+3048,"confident false positive (predicted >50K, actually <=50K)",43,Federal-gov,190020,Prof-school,15,Married-civ-spouse,Exec-managerial,Husband,White,Male,0,0,60,United-States,<=50K,0.9054,>50K
+10585,"confident false positive (predicted >50K, actually <=50K)",46,Private,234289,Masters,14,Married-civ-spouse,Exec-managerial,Husband,White,Male,0,0,60,United-States,<=50K,0.8789,>50K
+14518,"confident false positive (predicted >50K, actually <=50K)",45,Private,175600,Masters,14,Married-civ-spouse,Exec-managerial,Husband,White,Male,0,0,60,United-States,<=50K,0.8789,>50K
+8400,"confident false positive (predicted >50K, actually <=50K)",47,Self-emp-inc,85109,Doctorate,16,Married-civ-spouse,Prof-specialty,Husband,White,Male,0,0,50,United-States,<=50K,0.8766,>50K
+10880,"confident false positive (predicted >50K, actually <=50K)",40,Private,205680,Masters,14,Married-civ-spouse,Exec-managerial,Husband,White,Male,0,0,50,United-States,<=50K,0.8634,>50K
+5953,"confident false negative (predicted <=50K, actually >50K)",20,Private,325033,12th,8,Never-married,Other-service,Own-child,Black,Male,0,0,35,United-States,>50K,0.0005,<=50K
+10408,"confident false negative (predicted <=50K, actually >50K)",22,,52596,Some-college,10,Never-married,,Own-child,White,Male,0,0,15,,>50K,0.0005,<=50K
+3059,"confident false negative (predicted <=50K, actually >50K)",22,Private,185582,Some-college,10,Never-married,Sales,Not-in-family,White,Male,0,0,25,United-States,>50K,0.0024,<=50K
+7720,"confident false negative (predicted <=50K, actually >50K)",23,Private,239539,Some-college,10,Never-married,Craft-repair,Own-child,Asian-Pac-Islander,Male,0,0,40,,>50K,0.0047,<=50K
+6035,"confident false negative (predicted <=50K, actually >50K)",30,Local-gov,38268,HS-grad,9,Separated,Other-service,Unmarried,White,Male,0,0,40,United-States,>50K,0.0049,<=50K
+11821,"confident false negative (predicted <=50K, actually >50K)",24,Private,360077,11th,7,Never-married,Prof-specialty,Own-child,White,Male,0,0,40,United-States,>50K,0.0098,<=50K
+10119,"confident false negative (predicted <=50K, actually >50K)",27,Private,98769,Assoc-voc,11,Never-married,Craft-repair,Unmarried,White,Male,0,0,40,United-States,>50K,0.0102,<=50K
+15912,"confident false negative (predicted <=50K, actually >50K)",68,,461484,Some-college,10,Married-civ-spouse,,Husband,White,Male,0,1648,10,United-States,>50K,0.0102,<=50K
+10535,"confident false negative (predicted <=50K, actually >50K)",21,Private,186087,Bachelors,13,Never-married,Prof-specialty,Not-in-family,White,Male,0,0,40,United-States,>50K,0.0106,<=50K
+6542,"confident false negative (predicted <=50K, actually >50K)",28,State-gov,73928,Bachelors,13,Never-married,Adm-clerical,Own-child,Asian-Pac-Islander,Female,0,0,40,United-States,>50K,0.0116,<=50K
