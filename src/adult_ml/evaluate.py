@@ -4,10 +4,13 @@ Primary metric: F1 for the >50K class. Precision and recall are always
 reported next to it; PR-AUC and ROC-AUC are secondary; accuracy is reported
 for context only.
 """
+import time
+
 import numpy as np
 from sklearn.base import clone
 from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix,
-                             f1_score, precision_score, recall_score, roc_auc_score)
+                             f1_score, precision_recall_curve, precision_score,
+                             recall_score, roc_auc_score)
 from sklearn.model_selection import StratifiedKFold
 
 from . import config
@@ -38,26 +41,68 @@ def confusion(y_true, y_pred) -> dict:
     return {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
 
 
-def cross_validate(estimator, X, y, threshold: float = 0.5) -> dict:
-    """Fit on 4 folds, score on the 5th, for each of the 5 folds.
-
-    Returns per-fold metrics, mean and std across folds, the confusion matrix
-    summed over folds, and the out-of-fold scores (for threshold tuning later).
-    """
-    y = np.asarray(y)
-    oof_score = np.zeros(len(y))
-    folds = []
-    for train_idx, val_idx in cv_splitter().split(X, y):
-        model = clone(estimator).fit(X.iloc[train_idx], y[train_idx])
-        score = model.predict_proba(X.iloc[val_idx])[:, 1]
-        oof_score[val_idx] = score
-        folds.append(compute_metrics(y[val_idx], (score >= threshold).astype(int), score))
-
-    summary = {
+def _summarize_folds(folds) -> dict:
+    return {
         "mean": {m: round(float(np.mean([f[m] for f in folds])), 4) for m in METRIC_NAMES},
         "std": {m: round(float(np.std([f[m] for f in folds])), 4) for m in METRIC_NAMES},
         "folds": [{m: round(float(f[m]), 4) for m in METRIC_NAMES} for f in folds],
+    }
+
+
+def cross_validate(estimator, X, y, threshold: float = 0.5):
+    """Fit on 4 folds, score on the 5th, for each of the 5 folds.
+
+    Returns (summary, oof_score). The summary has per-fold metrics, mean and
+    std across folds, the confusion matrix summed over folds, and the mean
+    wall-clock fit / predict time per fold. `oof_score` holds the out-of-fold
+    P(>50K) for every development row (used for threshold tuning).
+    """
+    y = np.asarray(y)
+    oof_score = np.zeros(len(y))
+    folds, fit_s, pred_s = [], [], []
+    for train_idx, val_idx in cv_splitter().split(X, y):
+        t0 = time.perf_counter()
+        model = clone(estimator).fit(X.iloc[train_idx], y[train_idx])
+        t1 = time.perf_counter()
+        score = model.predict_proba(X.iloc[val_idx])[:, 1]
+        t2 = time.perf_counter()
+        fit_s.append(t1 - t0)
+        pred_s.append(t2 - t1)
+        oof_score[val_idx] = score
+        folds.append(compute_metrics(y[val_idx], (score >= threshold).astype(int), score))
+
+    summary = _summarize_folds(folds)
+    summary.update({
         "threshold": threshold,
         "confusion_oof": confusion(y, (oof_score >= threshold).astype(int)),
-    }
+        "fit_seconds_mean": round(float(np.mean(fit_s)), 3),
+        "predict_seconds_mean": round(float(np.mean(pred_s)), 3),
+    })
     return summary, oof_score
+
+
+def metrics_at_threshold(X, y, oof_score, threshold: float) -> dict:
+    """Re-score saved out-of-fold predictions at a new threshold, fold by fold.
+
+    Uses the same deterministic CV split, so the folds match cross_validate().
+    """
+    y = np.asarray(y)
+    folds = []
+    for _, val_idx in cv_splitter().split(X, y):
+        s = oof_score[val_idx]
+        folds.append(compute_metrics(y[val_idx], (s >= threshold).astype(int), s))
+    summary = _summarize_folds(folds)
+    summary.update({
+        "threshold": round(float(threshold), 4),
+        "confusion_oof": confusion(y, (oof_score >= threshold).astype(int)),
+    })
+    return summary
+
+
+def best_f1_threshold(y, score) -> float:
+    """Threshold that maximizes F1 on (y, score) (D11)."""
+    precision, recall, thresholds = precision_recall_curve(y, score)
+    # precision/recall have one more entry than thresholds; drop the last point.
+    p, r = precision[:-1], recall[:-1]
+    f1 = np.divide(2 * p * r, p + r, out=np.zeros_like(p), where=(p + r) > 0)
+    return float(thresholds[int(np.argmax(f1))])

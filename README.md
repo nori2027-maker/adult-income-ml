@@ -8,7 +8,8 @@ evaluates them only on held-out data, and analyzes where they fail.
 Course project for MIT 15.561 (HW4: AI-Assisted Machine Learning Project).
 
 > Status: work in progress. Phases 0 (setup and data), 1 (exploratory
-> analysis) and 2 (CV setup and baselines) are complete.
+> analysis), 2 (CV setup and baselines) and 3 (model training, CV only) are
+> complete. The test set has not been used yet.
 
 ## Repository layout
 
@@ -42,6 +43,9 @@ python scripts/01_eda.py
 # 5. Phase 2: non-AI baselines scored with 5-fold CV (development set only)
 python scripts/02_baselines.py
 
+# 6. Phase 3: tune 2 models x 3 feature sets with 5-fold CV (a few minutes)
+python scripts/03_models.py
+
 # Unit tests (no data download needed)
 python -m pytest -q tests
 ```
@@ -51,6 +55,10 @@ python -m pytest -q tests
 | 3 | `phase0_data` in `results/metrics.json`. Stops with an error if the files do not match the pinned checksums. |
 | 4 | `phase1_eda` in `results/metrics.json`, and `results/figures/eda_01` to `eda_08` |
 | 5 | `phase2_baselines` in `results/metrics.json`, and `results/figures/baselines_cv.png` |
+| 6 | `phase3_models` in `results/metrics.json`, and `results/figures/models_*.png` |
+
+Every number reproduces exactly, except training times (`fit_seconds_mean`,
+`predict_seconds_mean`), which depend on your hardware.
 
 > Windows note: if `pip install` fails with a "No such file or directory" error,
 > your project path is probably too long. Create the virtual environment at a

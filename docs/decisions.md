@@ -111,7 +111,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   measure the group gaps that remain instead of assuming that "not using the
   column" means "fair". D16 tests the most direct proxy, `relationship`.
 
-### D9. Ablation without `capital_gain` and `capital_loss` — Planned (Phase 3)
+### D9. Ablation without `capital_gain` and `capital_loss` — Implemented (Phase 3)
 - **Decision:** Train a second version of the chosen model without
   `capital_gain` and `capital_loss`, and compare it with the main model.
 - **Why:** Capital gains are arguably part of income itself, so they may be
@@ -122,7 +122,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   of the performance depends on them, and how well the model works for someone
   who has no investment income on record.
 
-### D16. Fairness ablation without `relationship` (proxy for sex) — Implemented (config), comparison Planned (Phases 3 and 5)
+### D16. Fairness ablation without `relationship` (proxy for sex) — Models trained (Phase 3), fairness comparison Planned (Phase 5)
 - **Decision:** Train a third version of the chosen model without
   `relationship`, keeping `marital_status`. In Phase 5, compare it with the main
   model on (a) overall F1, precision, recall, PR-AUC and ROC-AUC, and (b) the
@@ -154,7 +154,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   class. PR-AUC and ROC-AUC show how well the model ranks people, independent of
   any one threshold.
 
-### D11. The decision threshold is tuned on cross-validation, not on the test set — Planned (Phase 3)
+### D11. The decision threshold is tuned on cross-validation, not on the test set — Implemented (Phase 3)
 - **Decision:** F1 depends on the probability threshold. The threshold for each
   model is chosen to maximize F1 on out-of-fold CV predictions from the
   development set, then fixed before the test evaluation.
@@ -193,14 +193,59 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   the models (D3). Their scores are hard 0/1 predictions, so their PR-AUC and
   ROC-AUC describe a single operating point, not a ranking.
 
-### D13. Two ML models — Planned (Phase 3)
+### D13. Two ML models — Implemented (Phase 3)
 - **Decision:** Logistic regression (one-hot + scaling) and
-  HistGradientBoostingClassifier.
+  HistGradientBoostingClassifier (HGB). Each is one scikit-learn `Pipeline`
+  (preprocessing + classifier), so preprocessing is re-fit inside every CV
+  training fold and never sees the validation fold.
 - **Why:** Logistic regression is simple and easy to explain through its
   coefficients. Gradient-boosted trees capture nonlinear effects and
   interactions (for example, age × hours) and are usually strong on tabular data.
   The two models sit at different points on the accuracy vs.
   interpretability trade-off.
+- **Details:** HGB uses the same one-hot preprocessing as logistic regression
+  (without scaling) so missing and unseen categories are handled the same way
+  in both models (D5, D18). HGB's `early_stopping` is turned off so that the
+  number of trees is fixed by the grid and results are fully deterministic.
+- **Which model becomes final:** The project owner decides after reviewing the
+  Phase 3 CV results. The test set is not used for this choice.
+
+### D19. Hyperparameters are tuned by CV PR-AUC — Implemented (Phase 3)
+- **Decision:** `GridSearchCV` with the same 5 folds, scoring
+  `average_precision` (PR-AUC). Grids: logistic regression
+  `C ∈ {0.01, 0.1, 1, 10}`; HGB `learning_rate ∈ {0.05, 0.1}`,
+  `max_leaf_nodes ∈ {15, 31}`, `max_iter ∈ {200, 400}`. Each model is tuned
+  separately on each feature set (main, no_capital, no_relationship).
+- **Why:** F1 depends on the threshold, which is tuned in a separate step
+  (D11). Tuning hyperparameters by F1 at a fixed 0.5 threshold would mix the
+  two choices and favor models that happen to be calibrated near 0.5. PR-AUC
+  measures ranking quality for the positive class across all thresholds, so it
+  is the right target for the hyperparameters. The threshold step then
+  converts the best ranking into the best F1. Re-tuning on each feature set
+  makes the ablations fair, because a model that lost features may need
+  different settings.
+- **Result:** The HGB grid is flat (PR-AUC 0.825–0.831, about one standard
+  deviation apart), so the best value sitting on the edge of the grid
+  (`max_iter = 400`) is not a sign that a much better setting was missed.
+
+### D20. CV scores in Phase 3 are slightly optimistic; the test set is the honest estimate — Implemented (Phase 3)
+- **Decision:** Phase 3 reports CV metrics at the tuned threshold. Both the
+  hyperparameters and the threshold were chosen on the same out-of-fold
+  predictions that are being reported.
+- **Why it is acceptable:** These numbers are used only to *compare* options
+  on the development set. Every option gets the same advantage, so the
+  comparison stays fair. The unbiased estimate of real-world performance is the
+  single test-set evaluation in Phase 4 (D2). Phase 3 also reports F1 at the
+  default 0.5 threshold, which involves no threshold tuning.
+
+### D21. Training time is reported as approximate — Implemented (Phase 3)
+- **Decision:** Mean wall-clock fit and predict time per CV fold (about 26,000
+  training rows) is recorded in `metrics.json` together with the machine's
+  platform and CPU count.
+- **Why:** Speed is one of the trade-offs between the two models, but time
+  depends on hardware and background load, so it will not reproduce exactly
+  (all other numbers do). It should be read as an order of magnitude
+  (≈0.2 s vs. ≈1 s), not as a precise value.
 
 ---
 
