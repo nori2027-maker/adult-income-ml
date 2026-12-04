@@ -400,6 +400,27 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   interpret them. The 20 rows come from a public CC BY 4.0 dataset with no
   names or IDs, so they are safe to publish.
 
+### D27. The web page reads every number from results/metrics.json — Implemented (Phase 6)
+- **Decision:** `docs/index.html` contains no result numbers typed by hand.
+  At load time it fetches `results/metrics.json`. Every number in the text and
+  tables is filled in from that file, or computed from it with simple
+  arithmetic in the page (for example, a difference between two stored
+  values). Figures are the PNGs in `results/figures/`. Metric values are shown
+  exactly as stored (4 decimals) to avoid rounding a number twice (see the
+  rounding fix in Phase 5). The counts in the "20 most confident mistakes"
+  paragraph are computed by `scripts/05_failure_analysis.py` from
+  `results/errors_sample.csv` and stored in `phase5_failure.error_traits`.
+- **Why:** If a script changes, the page cannot show stale or mistyped
+  numbers, and anyone who re-runs the pipeline gets a page that matches their
+  own `metrics.json`. A hand count in an earlier draft of the error summary
+  was off by one in two places, which shows why this matters.
+- **Publishing:** GitHub Pages serves the repository root, not only `docs/`,
+  so the page can read `../results/` without copying files. `index.html` at
+  the root redirects to `docs/`, and `.nojekyll` makes GitHub serve files
+  unchanged.
+- **If the data cannot load** (for example, the file was opened from disk),
+  the page shows a visible error message instead of blank or invalid numbers.
+
 ### D19. Hyperparameters are tuned by CV PR-AUC — Implemented (Phase 3)
 - **Decision:** `GridSearchCV` with the same 5 folds, scoring
   `average_precision` (PR-AUC). Grids: logistic regression

@@ -10,6 +10,7 @@ Usage:
 Writes results/figures/failure_by_*.png, results/errors_sample.csv and the
 "phase5_failure" section of results/metrics.json.
 """
+import json
 import sys
 
 import _bootstrap  # noqa: F401  (adds src/ to sys.path)
@@ -154,10 +155,52 @@ def main() -> int:
     fn.insert(1, "error_type", "confident false negative (predicted <=50K, actually >50K)")
     errors = pd.concat([fp, fn]).rename(columns={config.TARGET_RAW: "actual"})
     errors_path = config.RESULTS / "errors_sample.csv"
-    errors.to_csv(errors_path, index=False)
+    try:
+        errors.to_csv(errors_path, index=False)
+    except PermissionError:
+        print(f"ERROR: cannot write {errors_path.name}. Is it open in another program "
+              "(for example Excel)? Close it and run this script again.", file=sys.stderr)
+        return 1
     print(f"\nWrote {errors_path.relative_to(config.ROOT)} ({len(errors)} rows)")
 
+    # Counts quoted on the web page about the 20 confident errors (D26).
+    has_capital = (errors["capital_gain"] > 0) | (errors["capital_loss"] > 0)
+    top_fp = fp.iloc[0]
+    fn_low_hours = fn[fn["hours_per_week"] < 20]["hours_per_week"]
+    error_traits = {
+        "false_positives": {
+            "n": int(len(fp)),
+            "married_men_husband": int((fp["relationship"] == "Husband").sum()),
+            "exec_or_prof_job": int(fp["occupation"].isin(
+                ["Exec-managerial", "Prof-specialty"]).sum()),
+            "masters_or_higher": int((fp["education_num"] >= 14).sum()),
+            "any_capital_gain_or_loss": int(has_capital.loc[fp.index].sum()),
+            "most_confident": {
+                "education": str(top_fp["education"]),
+                "capital_gain": int(top_fp["capital_gain"]),
+                "capital_loss": int(top_fp["capital_loss"]),
+                "hours_per_week": int(top_fp["hours_per_week"]),
+                "probability_over_50k": float(top_fp["probability_over_50k"]),
+            },
+        },
+        "false_negatives": {
+            "n": int(len(fn)),
+            "age_30_or_younger": int((fn["age"] <= 30).sum()),
+            "never_married": int((fn["marital_status"] == "Never-married").sum()),
+            "no_bachelors_degree": int((fn["education_num"] < 13).sum()),
+            "any_capital_gain": int((fn["capital_gain"] > 0).sum()),
+            "under_20_hours": int(len(fn_low_hours)),
+            "under_20_hours_range": [int(fn_low_hours.min()), int(fn_low_hours.max())]
+            if len(fn_low_hours) else None,
+        },
+    }
+    print(json.dumps(error_traits, indent=1))
+
     results_io.update_metrics("phase5_failure", {
+        "error_traits": error_traits,
+        "input_validation_allowed_ranges": {
+            c: list(r) for c, r in config.NUMERIC_RANGES.items()
+            if c in config.MODEL_FEATURES},
         "data": "held-out test set; final model and threshold unchanged from Phase 4",
         "check_f1_matches_phase4": round(float(overall_f1), 4),
         "min_positives_to_judge": MIN_POSITIVES,

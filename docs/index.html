@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting income above $50K: models, baselines, failures and fairness</title>
+<meta name="description" content="An end-to-end machine learning project on the UCI Adult (Census Income) dataset: two models vs. three non-AI baselines, evaluated once on held-out data, with failure and fairness analysis.">
+<style>
+  :root {
+    color-scheme: light;
+    --text: #191919; --text-2: #5c5c5c; --line: #e3e3e3; --bg: #ffffff; --bg-2: #f6f7f9;
+    --blue: #257de0; --orange: #f47230; --accent-bg: #eef5fd;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color: var(--text); background: var(--bg); }
+  header.hero { background: var(--bg-2); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+  header.hero .wrap { padding-top: 40px; padding-bottom: 32px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+  .subtitle { color: var(--text-2); margin: 0 0 20px; }
+  h2 { font-size: 1.45rem; margin: 56px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+  p, li { max-width: 72ch; }
+  a { color: #1b64be; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 8px 0 18px; }
+  .kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .kpi .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--text-2); font-size: .85rem; }
+  .links a { margin-right: 18px; font-weight: 600; }
+  nav.toc { font-size: .92rem; columns: 2; column-gap: 32px; margin-top: 18px; }
+  nav.toc a { text-decoration: none; display: block; padding: 2px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 8px; font-size: .9rem;
+          font-variant-numeric: tabular-nums; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+  th { background: var(--bg-2); font-weight: 600; }
+  th:first-child, td:first-child, td.l, th.l { text-align: left; }
+  td:not(.l):not(:first-child) { white-space: nowrap; }
+  tr.final td { background: var(--accent-bg); font-weight: 600; }
+  .table-scroll { overflow-x: auto; }
+  .note { color: var(--text-2); font-size: .88rem; }
+  figure { margin: 18px 0; }
+  figure img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+  figcaption { color: var(--text-2); font-size: .88rem; margin-top: 4px; }
+  .callout { background: var(--accent-bg); border-left: 4px solid var(--blue); padding: 12px 16px;
+             border-radius: 0 6px 6px 0; margin: 16px 0; }
+  .callout.warn { background: #fff4ec; border-left-color: var(--orange); }
+  code { background: var(--bg-2); padding: 1px 5px; border-radius: 4px; font-size: .88em; }
+  pre { background: var(--bg-2); padding: 12px 14px; border-radius: 6px; overflow-x: auto; font-size: .85rem; }
+  #load-error { display: none; background: #fde8e8; border: 1px solid #ec4647; padding: 12px 16px;
+                border-radius: 6px; margin: 16px 0; }
+  footer { margin: 64px 0 0; padding: 24px 0 40px; border-top: 1px solid var(--line);
+           color: var(--text-2); font-size: .88rem; }
+  [data-v] { font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { nav.toc { columns: 1; } h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Who earns more than $50K? Models, baselines, failures and fairness</h1>
+    <p class="subtitle">An end-to-end machine learning project on the UCI Adult (Census Income) data.
+      Course project for MIT 15.561 (HW4: AI-Assisted Machine Learning Project).</p>
+
+    <div id="load-error">Could not load <code>results/metrics.json</code>, so the numbers on this page
+      cannot be shown. If you opened this file directly from disk, serve the repository root over HTTP
+      instead (see <a href="#reproduce">Reproduce</a>).</div>
+    <noscript><p class="callout warn">This page reads every number from <code>results/metrics.json</code>
+      with JavaScript. Please enable JavaScript, or read the numbers in the repository directly.</p></noscript>
+
+    <div class="kpis">
+      <div class="kpi"><div class="v" data-v="phase4_test/results/hgb_main/test/f1" data-f="f4"></div>
+        <div class="l">Final model F1 on the held-out test set (95% CI <span data-v="phase4_test/results/hgb_main/f1_95ci/0" data-f="f3"></span>–<span data-v="phase4_test/results/hgb_main/f1_95ci/1" data-f="f3"></span>)</div></div>
+      <div class="kpi"><div class="v" data-v="phase4_test/results/baseline_considered_rule/test/f1" data-f="f4"></div>
+        <div class="l">Best non-AI baseline (hand-written rule), same test set</div></div>
+      <div class="kpi"><div class="v" data-v="phase4_test/results/hgb_main/test/recall" data-f="pct1"></div>
+        <div class="l">Share of actual &gt;$50K earners the final model finds (recall)</div></div>
+      <div class="kpi"><div class="v" data-v="phase4_test/n_test" data-f="int"></div>
+        <div class="l">People in the test set, used exactly once</div></div>
+    </div>
+
+    <p class="links">
+      <a href="https://github.com/nori2027-maker/adult-income-ml">Code on GitHub</a>
+      <a href="https://github.com/nori2027-maker/adult-income-ml/blob/main/docs/decisions.md">All design decisions</a>
+      <a href="#reproduce">Reproduce every number</a>
+    </p>
+
+    <nav class="toc" aria-label="Contents">
+      <a href="#problem">1. Problem and use case</a>
+      <a href="#why-ml">2. Why AI/ML</a>
+      <a href="#why-dataset">3. Why this dataset</a>
+      <a href="#data">4. Data</a>
+      <a href="#approach">5. Approach</a>
+      <a href="#models">6. Models and trade-offs</a>
+      <a href="#evaluation">7. Evaluation on held-out data</a>
+      <a href="#baselines">8. Comparison with non-AI baselines</a>
+      <a href="#failures">9. Where it fails</a>
+      <a href="#fairness">10. Fairness by sex</a>
+      <a href="#errors">11. Error handling</a>
+      <a href="#limitations">12. Limitations</a>
+      <a href="#reproduce">13. Reproduce</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1 -->
+<h2 id="problem">1. Problem and use case</h2>
+<p><strong>Task:</strong> from basic census attributes (age, education, occupation, marital status,
+  hours worked, capital gains, and so on), predict whether a person's annual income is above $50K.
+  This is a binary classification problem.</p>
+<p><strong>Use case:</strong> organizations often need a rough idea of income when they cannot ask for
+  it directly. For example, a survey team may want to make sure that higher-income households are
+  represented, or a financial-services firm may want to decide which customers to tell about a
+  product. A model that flags likely high earners from information that is already available can help
+  prioritize that kind of outreach.</p>
+<p><strong>What it is not for:</strong> individual high-stakes decisions such as lending, hiring or
+  benefits eligibility. The data is from 1994, the model makes systematic mistakes for some groups
+  (<a href="#failures">section 9</a>), and it uses information close to sex (<a href="#fairness">section 10</a>).</p>
+
+<!-- 2 -->
+<h2 id="why-ml">2. Why AI/ML</h2>
+<p>Income depends on many factors together: a degree matters more for some occupations than others,
+  and age, hours and marital status interact. A hand-written rule can only capture a few of these
+  combinations. The best rule we wrote (married with a degree, or any capital gain) reaches
+  F1 <span data-v="phase2_baselines/baselines/baseline_considered_rule/mean/f1" data-f="f4"></span> in
+  cross-validation, while gradient boosting reaches
+  <span data-v="phase3_models/models/hist_gradient_boosting/main/cv_tuned_threshold/mean/f1" data-f="f4"></span>
+  on the same folds. That means it misses about half as many high earners
+  (<span data-v="phase3_models/models/hist_gradient_boosting/main/cv_tuned_threshold/confusion_oof/fn" data-f="int"></span>
+  vs. <span data-v="phase3_models/baseline_c/confusion_oof/fn" data-f="int"></span>).
+  ML is worth its added complexity here because it learns these combinations from data instead of
+  relying on guesses.</p>
+
+<!-- 3 -->
+<h2 id="why-dataset">3. Why this dataset</h2>
+<p><strong>Candidates considered:</strong> Default of Credit Card Clients, Bank Marketing,
+  SMS Spam Collection, College Scorecard, and UCI Adult (Census Income).</p>
+<p><strong>Selection criteria:</strong></p>
+<ul>
+  <li>It can be downloaded without registration, so anyone can reproduce the work.</li>
+  <li>It is a clean table with an unambiguous label.</li>
+  <li>It connects to the course material: the data is imbalanced, so accuracy is misleading and
+    precision, recall and F1 matter.</li>
+</ul>
+<p><strong>From a causal question to a predictive one:</strong> the starting interest was
+  "MBA and salary", but "does a degree <em>cause</em> higher pay?" is a causal question, and
+  observational data like this cannot answer it. The project therefore asks a predictive question
+  instead: <em>given education and other attributes, can we predict who is a high earner?</em></p>
+<p><strong>Checked before use</strong> (<code>scripts/00_download_data.py</code>, <code>scripts/01_eda.py</code>):</p>
+<ul>
+  <li>Row counts: <span data-v="phase0_data/train/n_rows" data-f="int"></span> development rows and
+    <span data-v="phase0_data/test/n_rows" data-f="int"></span> test rows, matching the documented
+    split. Every file is verified by SHA-256.</li>
+  <li>Label balance: <span data-v="phase0_data/train/positive_rate" data-f="pct1"></span> of people
+    earn &gt;$50K (test set: <span data-v="phase0_data/test/positive_rate" data-f="pct1"></span>).</li>
+  <li>Missing values (<code>?</code>) in three columns, affecting
+    <span data-v="phase0_data/train/rows_with_any_missing" data-f="int"></span> development rows.</li>
+  <li><span data-v="phase0_data/train/duplicate_rows" data-f="int"></span> duplicate rows. They were
+    kept, because the data has no person ID, so identical rows may be different people.</li>
+  <li>Column issues: <code>fnlwgt</code> is a census sampling weight, not a personal attribute;
+    <code>education</code> duplicates <code>education_num</code> one to one; and the test file
+    has a non-data first line and labels with a trailing period (<code>&gt;50K.</code>).</li>
+</ul>
+
+<!-- 4 -->
+<h2 id="data">4. Data</h2>
+<p>Source: <a href="https://archive.ics.uci.edu/dataset/2/adult">UCI Machine Learning Repository,
+  dataset 2</a> (CC BY 4.0), extracted from the 1994 U.S. Current Population Survey.
+  The official split is used: <code>adult.data</code> for all development and <code>adult.test</code>
+  only once, for the final evaluation.</p>
+<div class="table-scroll"><table id="tbl-data"></table></div>
+<p><strong>Features used by the models:</strong> <span id="features-used"></span>.<br>
+  <strong>Dropped:</strong> <code>fnlwgt</code> (sampling weight) and <code>education</code> (same
+  information as <code>education_num</code>).<br>
+  <strong>Never used as inputs:</strong> <code>sex</code> and <code>race</code>. They are kept only to
+  check whether the model performs differently across groups.</p>
+<p>A simple model that always predicts "&le;$50K" is already
+  <span data-v="phase1_eda/majority_class_accuracy" data-f="pct1"></span> accurate while finding nobody.
+  This is why accuracy is not the main metric here.</p>
+<figure><img src="../results/figures/eda_02_positive_rate_by_category.png"
+  alt="Bar charts of the share earning more than 50K by marital status, relationship, workclass and occupation. Married people, executives and professionals have the highest shares.">
+  <figcaption>Share earning &gt;$50K by category (development set only; the test set was not explored).</figcaption></figure>
+<figure><img src="../results/figures/eda_05_capital.png"
+  alt="Left: share above 50K is much higher for people with any capital gain. Right: histogram of non-zero capital gains by class, including a spike at 99,999.">
+  <figcaption><span data-v="phase1_eda/capital/share_both_zero" data-f="pct0"></span> of people have no
+  capital gain or loss, but all <span data-v="phase1_eda/capital/n_capital_gain_99999" data-f="int"></span>
+  people with the top-coded value 99,999 earn &gt;$50K.</figcaption></figure>
+
+<!-- 5 -->
+<h2 id="approach">5. Approach</h2>
+<ol>
+  <li><strong>Lock away the test set.</strong> All exploration, model choice, tuning and threshold
+    selection use only the development set. The final model and its settings were committed to git
+    before the test set was opened.</li>
+  <li><strong>Cross-validation.</strong> Stratified <span data-v="phase2_baselines/cv/n_splits" data-f="int"></span>-fold
+    cross-validation on the development set, with <code>random_state=<span data-v="phase2_baselines/cv/random_state" data-f="int"></span></code>
+    everywhere.</li>
+  <li><strong>Preprocessing inside the pipeline.</strong> Missing categories become a "Missing" category.
+    Rare categories are merged, and categories never seen in training cannot crash prediction.
+    Preprocessing is re-fit in every training fold, so the validation fold never leaks into it.</li>
+  <li><strong>Metric.</strong> The main metric is F1 for the &gt;$50K class. Precision, recall, PR-AUC
+    and ROC-AUC are reported next to it.</li>
+  <li><strong>Tuning.</strong> Hyperparameters are tuned by cross-validated PR-AUC, which measures
+    ranking quality. The decision threshold is then chosen to maximize F1 on out-of-fold predictions.
+    For the final model, this lowers the threshold from 0.5 to
+    <span data-v="phase4_test/frozen_settings/hgb_main/threshold" data-f="f4"></span>.</li>
+  <li><strong>One test evaluation.</strong> Each model is re-fit on all development data and scored once
+    on the test set, with 95% bootstrap intervals.</li>
+</ol>
+<figure><img src="../results/figures/models_f1_vs_threshold.png"
+  alt="Line chart of F1 against the decision threshold for both models; both peak well below the default 0.5.">
+  <figcaption>F1 depends on the threshold. Because only about a quarter of people earn &gt;$50K,
+  the best threshold is well below the default 0.5.</figcaption></figure>
+
+<!-- 6 -->
+<h2 id="models">6. Models and trade-offs</h2>
+<p>Two models were compared, each on three feature sets: <strong>main</strong> (all 10 features),
+  <strong>no_capital</strong> (without capital gain and loss, which are arguably part of income
+  itself), and <strong>no_relationship</strong> (without the column that almost reveals sex).
+  Cross-validation results on the development set:</p>
+<div class="table-scroll"><table id="tbl-models"></table></div>
+<p class="note">Thresholds and hyperparameters were tuned on the same folds, so these scores are
+  slightly optimistic. The test set (section 7) gives the honest estimate. Fit time is the mean
+  wall-clock seconds per fold on the author's laptop and will differ on other hardware.</p>
+
+<h3>Logistic regression vs. gradient boosting</h3>
+<div class="table-scroll"><table>
+  <thead><tr><th class="l"></th><th class="l">Logistic regression</th><th class="l">Gradient boosting (HGB) — final</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Accuracy (F1)</strong></td>
+      <td class="l"><span data-v="phase3_models/models/logistic_regression/main/cv_tuned_threshold/mean/f1" data-f="f4"></span>.
+        Cannot represent threshold effects such as "a large capital gain means high income" without manual feature engineering.</td>
+      <td class="l"><span data-v="phase3_models/models/hist_gradient_boosting/main/cv_tuned_threshold/mean/f1" data-f="f4"></span>.
+        Learns non-linear effects and interactions automatically. The gap is more than ten times the fold-to-fold standard deviation.</td></tr>
+    <tr><td><strong>Interpretability</strong></td>
+      <td class="l">High: each coefficient says how a feature moves the odds.</td>
+      <td class="l">Lower: hundreds of trees. Compensated with permutation importance (below). Both models rely most on the same three inputs.</td></tr>
+    <tr><td><strong>Speed</strong></td>
+      <td class="l">Fastest: about <span data-v="phase3_models/models/logistic_regression/main/fit_seconds_mean" data-f="f1"></span> s to train.</td>
+      <td class="l">About <span data-v="phase3_models/models/hist_gradient_boosting/main/fit_seconds_mean" data-f="f1"></span> s. Both are fast enough at this size.</td></tr>
+    <tr><td><strong>Best when</strong></td>
+      <td class="l">Every prediction must be explained to the person affected.</td>
+      <td class="l">Accuracy matters most and explanations at the level of features are enough.</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Decision:</strong> gradient boosting with the main features is the final model. Logistic
+  regression is kept as a transparent comparison. Removing capital gain and loss costs the most accuracy
+  (F1 <span data-v="phase3_models/models/hist_gradient_boosting/no_capital/cv_tuned_threshold/mean/f1" data-f="f4"></span>),
+  so much of the model's skill comes from investment income. Removing <code>relationship</code> barely
+  changes overall F1, but it has an important side effect (section 10).</p>
+<figure><img src="../results/figures/models_permutation_importance.png"
+  alt="Horizontal bars of permutation importance for both models; capital gain, marital status and education are the top three for both.">
+  <figcaption>Permutation importance: how much PR-AUC drops when one column is shuffled.</figcaption></figure>
+
+<!-- 7 -->
+<h2 id="evaluation">7. Evaluation on held-out data</h2>
+<p>Every model was scored once on the <span data-v="phase4_test/n_test" data-f="int"></span>-person
+  test set that was never used during development. No model, feature or threshold was changed afterwards.</p>
+<div class="table-scroll"><table id="tbl-test"></table></div>
+<p class="note">Values are shown exactly as stored in <code>results/metrics.json</code>.
+  "vs. CV" is test F1 minus cross-validated F1.</p>
+<p>The final model's test F1 is
+  <span data-v="=final_test_minus_cv_abs" data-f="f4"></span> below its cross-validated F1. This is the
+  small optimism expected from tuning on the same folds, and it shows that the model generalizes. Its
+  95% interval does not overlap with the intervals of logistic regression or of the best rule.</p>
+<figure><img src="../results/figures/test_f1_comparison.png"
+  alt="Horizontal bar chart of test-set F1 with 95% bootstrap intervals for all seven methods; the final gradient boosting model is highest.">
+  <figcaption>Test-set F1 with 95% bootstrap intervals.</figcaption></figure>
+<figure><img src="../results/figures/test_confusion_final.png" style="max-width:420px"
+  alt="Confusion matrix of the final model on the test set.">
+  <figcaption>Final model on the test set: <span data-v="phase4_test/results/hgb_main/confusion/tp" data-f="int"></span>
+  high earners found, <span data-v="phase4_test/results/hgb_main/confusion/fn" data-f="int"></span> missed, and
+  <span data-v="phase4_test/results/hgb_main/confusion/fp" data-f="int"></span> false alarms.</figcaption></figure>
+
+<!-- 8 -->
+<h2 id="baselines">8. Comparison with non-AI baselines</h2>
+<p>Three fixed rules, written before any model was trained and never changed:</p>
+<div class="table-scroll"><table id="tbl-baselines"></table></div>
+<div class="callout"><strong>Why accuracy misleads.</strong> The "education_num ≥ 13" rule finds about
+  half of all high earners, yet its accuracy
+  (<span data-v="phase4_test/results/baseline_education_rule/test/accuracy" data-f="pct1"></span>) is
+  <em>lower</em> than that of the rule that predicts "&le;$50K" for everyone
+  (<span data-v="phase4_test/results/baseline_majority/test/accuracy" data-f="pct1"></span>), which finds no one.
+  F1 rewards finding the minority class; accuracy does not.</div>
+<p>The final model improves test F1 over the best rule by
+  <span data-v="=final_minus_rule_c" data-f="f4"></span>. Recall rises from
+  <span data-v="phase4_test/results/baseline_considered_rule/test/recall" data-f="pct1"></span> to
+  <span data-v="phase4_test/results/hgb_main/test/recall" data-f="pct1"></span>, while precision also
+  improves (<span data-v="phase4_test/results/baseline_considered_rule/test/precision" data-f="pct1"></span> →
+  <span data-v="phase4_test/results/hgb_main/test/precision" data-f="pct1"></span>).</p>
+
+<!-- 9 -->
+<h2 id="failures">9. Where it fails</h2>
+<h3>By group (test set)</h3>
+<p>Precision, recall and F1 were computed by age group, education, occupation, weekly hours and race.
+  Groups with fewer than <span data-v="phase5_failure/min_positives_to_judge" data-f="int"></span>
+  actual high earners are treated as too small to judge. The weakest groups:</p>
+<div class="table-scroll"><table id="tbl-weakest"></table></div>
+<p>The pattern is consistent: the model fails mainly by <strong>missing high earners</strong> (low recall)
+  in groups where earning &gt;$50K is uncommon, such as manual and service occupations, people without a
+  high-school diploma, and the youngest and oldest workers. Its precision in these groups is
+  often fine. In other words, a "&le;$50K" prediction is least reliable for exactly the people whose
+  profile looks low-income.</p>
+<figure><img src="../results/figures/failure_by_occupation.png"
+  alt="Dot plot of precision, recall and F1 by occupation; recall is lowest for handlers-cleaners, farming-fishing and other-service.">
+  <figcaption>By occupation. Similar charts exist for
+  <a href="../results/figures/failure_by_age_group.png">age</a>,
+  <a href="../results/figures/failure_by_education.png">education</a>,
+  <a href="../results/figures/failure_by_hours_per_week.png">hours</a> and
+  <a href="../results/figures/failure_by_race.png">race</a>.</figcaption></figure>
+
+<h3>The 20 most confident mistakes</h3>
+<p>We read the 10 false positives with the highest predicted probability and the 10 false negatives
+  with the lowest (<a href="../results/errors_sample.csv">errors_sample.csv</a>). All counts below are
+  computed by the analysis script from that file.</p>
+<ul>
+  <li><strong>Confident false positives</strong> (predicted &gt;50K, actually &le;50K) mostly match the
+    "typical" high earner: <span data-v="phase5_failure/error_traits/false_positives/married_men_husband" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_positives/n" data-f="int"></span> are married men (Husband),
+    <span data-v="phase5_failure/error_traits/false_positives/exec_or_prof_job" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_positives/n" data-f="int"></span> are in Exec-managerial or
+    Prof-specialty jobs, and <span data-v="phase5_failure/error_traits/false_positives/masters_or_higher" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_positives/n" data-f="int"></span> have a Master's degree or higher.
+    Several were pushed up by capital gain or loss (e.g., a
+    <span data-v="phase5_failure/error_traits/false_positives/most_confident/education" data-f="edu"></span> graduate with a
+    $<span data-v="phase5_failure/error_traits/false_positives/most_confident/capital_gain" data-f="int"></span> capital gain and
+    <span data-v="phase5_failure/error_traits/false_positives/most_confident/hours_per_week" data-f="int"></span> hours/week got
+    <span data-v="phase5_failure/error_traits/false_positives/most_confident/probability_over_50k" data-f="f2"></span>).</li>
+  <li><strong>Confident false negatives</strong> (predicted &le;50K, actually &gt;50K) are the opposite:
+    <span data-v="phase5_failure/error_traits/false_negatives/age_30_or_younger" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_negatives/n" data-f="int"></span> are 30 or younger,
+    <span data-v="phase5_failure/error_traits/false_negatives/never_married" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_negatives/n" data-f="int"></span> never married,
+    <span data-v="phase5_failure/error_traits/false_negatives/no_bachelors_degree" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_negatives/n" data-f="int"></span> have no bachelor's degree, and
+    <span data-v="phase5_failure/error_traits/false_negatives/any_capital_gain" data-f="int"></span>
+    of <span data-v="phase5_failure/error_traits/false_negatives/n" data-f="int"></span> have any capital gain.
+    Some work very few hours
+    (<span data-v="phase5_failure/error_traits/false_negatives/under_20_hours_range/0" data-f="int"></span>–<span data-v="phase5_failure/error_traits/false_negatives/under_20_hours_range/1" data-f="int"></span>
+    hours/week).</li>
+  <li>The model relies on a typical profile and fails for people who don't fit it. For the false negatives,
+    their high income likely comes from information that is not in the data (e.g., family or other income,
+    or recording errors). This is irreducible error: no model can learn it from these features.</li>
+  <li><strong>These 20 rows are the most extreme mistakes, not a typical sample of all errors.</strong>
+    The test set contains <span data-v="phase5_failure/errors_sample/total_false_positives" data-f="int"></span>
+    false positives and <span data-v="phase5_failure/errors_sample/total_false_negatives" data-f="int"></span>
+    false negatives in total.</li>
+</ul>
+
+<!-- 10 -->
+<h2 id="fairness">10. Fairness by sex</h2>
+<p><code>sex</code> is never a model input. But <code>relationship</code> almost reveals it:
+  <span data-v="=husband_female_share" data-f="pct0"></span> of "Husband" rows are women and
+  <span data-v="=wife_female_share" data-f="pct0"></span> of "Wife" rows are women. A natural idea
+  is to remove this proxy as well. We tested that idea <em>before</em> touching the test set, using
+  out-of-fold cross-validation predictions:</p>
+<div class="table-scroll"><table id="tbl-fair-cv"></table></div>
+<div class="callout warn"><strong>Removing the proxy made the gap wider, not smaller.</strong>
+  The recall gap between men and women grew from
+  <span data-v="phase3b_cv_fairness/feature_sets/main/gap_male_minus_female/recall" data-f="sf4"></span> to
+  <span data-v="phase3b_cv_fairness/feature_sets/no_relationship/gap_male_minus_female/recall" data-f="sf4"></span>.
+  Without the proxy, the model finds fewer high-earning women.</div>
+<p><strong>Why.</strong> Without <code>relationship</code>, a married woman falls into the
+  "Married-civ-spouse" group, which is <span data-v="=married_male_share" data-f="pct0"></span> male.
+  In this data, wives earn &gt;$50K about as often as husbands
+  (<span data-v="phase1_eda/positive_rate_by_category/relationship/Wife/rate" data-f="pct0"></span> vs.
+  <span data-v="phase1_eda/positive_rate_by_category/relationship/Husband/rate" data-f="pct0"></span>),
+  but the model can no longer tell them apart from the group as a whole. Recall for wives fell from
+  <span data-v="phase3b_cv_fairness/feature_sets/main/female_by_relationship_wife/female_wife/recall" data-f="f4"></span> to
+  <span data-v="phase3b_cv_fairness/feature_sets/no_relationship/female_by_relationship_wife/female_wife/recall" data-f="f4"></span>,
+  while recall for other women barely moved
+  (<span data-v="phase3b_cv_fairness/feature_sets/main/female_by_relationship_wife/female_not_wife/recall" data-f="f4"></span> →
+  <span data-v="phase3b_cv_fairness/feature_sets/no_relationship/female_by_relationship_wife/female_not_wife/recall" data-f="f4"></span>).
+  The change in threshold is not the cause: at the same threshold, the gap is still
+  <span data-v="=norel_gap_at_main_threshold" data-f="sf4"></span>.</p>
+<p><strong>Decision:</strong> keep <code>relationship</code> (the main feature set). It gives slightly higher
+  F1, about half the recall gap, and a predicted &gt;$50K rate for women
+  (<span data-v="phase3b_cv_fairness/feature_sets/main/by_sex/Female/selection_rate" data-f="pct1"></span>)
+  that matches their actual rate (<span data-v="phase3b_cv_fairness/feature_sets/main/by_sex/Female/actual_positive_rate" data-f="pct1"></span>).</p>
+<p><strong>The held-out test set confirms it:</strong></p>
+<div class="table-scroll"><table id="tbl-fair-test"></table></div>
+<figure><img src="../results/figures/test_by_sex.png"
+  alt="Grouped bars of precision, recall, F1 and predicted positive rate for men and women for four models on the test set.">
+  <figcaption>Test set by sex, for the four ML models.</figcaption></figure>
+<p class="callout warn"><strong>Limitation of this choice.</strong> The final model uses
+  <code>relationship</code>, a near-perfect proxy for sex. In regulated settings such as lending, hiring or
+  housing, using information this close to a protected attribute may be a problem in itself,
+  whatever the outcome metrics show. Whether "fairer outcomes" or "no proxy inputs" matters more depends on
+  the use and its legal context.</p>
+
+<!-- 11 -->
+<h2 id="errors">11. Error handling</h2>
+<p><code>predict()</code> (<code>src/adult_ml/predict.py</code>) checks every request before the model
+  sees it. Unusable numbers raise a clear error. Gaps that the model was trained to handle are handled
+  safely, with a warning. All problems in a request are reported together.</p>
+<div class="table-scroll"><table>
+  <thead><tr><th class="l">Input</th><th class="l">Example</th><th class="l">What happens</th></tr></thead>
+  <tbody>
+    <tr><td>Required field missing</td><td class="l">no <code>hours_per_week</code></td><td class="l">Error naming the field and row</td></tr>
+    <tr><td>Wrong type</td><td class="l"><code>age="abc"</code>, <code>age=True</code></td><td class="l">Error: <code>'age' must be a number, got 'abc'</code></td></tr>
+    <tr><td>Out of allowed range</td><td class="l"><code>age=-5</code>, <code>hours_per_week=200</code></td>
+      <td class="l">Error showing the allowed range (age <span data-v="phase5_failure/input_validation_allowed_ranges/age/0" data-f="int"></span>–<span data-v="phase5_failure/input_validation_allowed_ranges/age/1" data-f="int"></span>,
+        hours <span data-v="phase5_failure/input_validation_allowed_ranges/hours_per_week/0" data-f="int"></span>–<span data-v="phase5_failure/input_validation_allowed_ranges/hours_per_week/1" data-f="int"></span>)</td></tr>
+    <tr><td>Missing number</td><td class="l"><code>age="?"</code>, <code>None</code>, NaN</td><td class="l">Error. A number is never made up.</td></tr>
+    <tr><td>Allowed but unlike training</td><td class="l">a very old age</td><td class="l">Prediction + "extrapolation" warning</td></tr>
+    <tr><td>Missing category</td><td class="l"><code>occupation="?"</code></td><td class="l">Treated as "Missing", as in training + warning</td></tr>
+    <tr><td>Category never seen in training</td><td class="l"><code>workclass="Space-agency"</code></td><td class="l">Treated as an infrequent category + warning</td></tr>
+    <tr><td>Number where text is expected</td><td class="l"><code>workclass=5</code></td><td class="l">Error</td></tr>
+    <tr><td>Extra fields</td><td class="l"><code>sex</code>, <code>race</code></td><td class="l">Ignored + warning. They cannot change the prediction.</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Why the two policies differ:</strong> a wrong number usually means a bug or a typo, and
+  silently filling it in would produce a confident-looking prediction built on invented data. A missing or
+  new category is a normal situation that the model was trained to handle. Every row of this table is
+  covered by a test in <code>tests/test_predict.py</code>. The pipeline itself also stops if the
+  downloaded data does not match its pinned checksum or schema.</p>
+
+<!-- 12 -->
+<h2 id="limitations">12. Limitations</h2>
+<ul>
+  <li><strong>Old data.</strong> This is the 1994 U.S. Census (Current Population Survey). Wages, the
+    $50K threshold in real terms, occupations and family structures have all changed. The model should
+    not be applied to people today.</li>
+  <li><strong>Correlation, not causation.</strong> The model shows that education is <em>associated</em>
+    with high income. It does not estimate the causal effect of a degree (for example, an MBA) on pay,
+    because people who get degrees differ in many unobserved ways.</li>
+  <li><strong>Uses a near-proxy for sex.</strong> The final model uses <code>relationship</code>, which
+    almost reveals sex (section 10). Its fairness results are better than the alternative's, but its use
+    may be unacceptable in regulated decisions.</li>
+  <li><strong>Systematic misses.</strong> High earners with an atypical profile are often missed (section 9).
+    Some of this error is irreducible, because the data lacks household and other income.</li>
+  <li><strong>Sample, not population.</strong> The sampling weight <code>fnlwgt</code> was not used, so
+    the results describe this sample rather than the U.S. population. Sex is recorded only as
+    Male/Female, and some race groups are too small to evaluate.</li>
+  <li><strong>F1 weighs both errors the same.</strong> F1 treats false alarms and misses as
+    roughly equally costly. A real application with different costs should choose its own threshold.</li>
+</ul>
+
+<!-- 13 -->
+<h2 id="reproduce">13. Reproduce</h2>
+<p>Every number on this page is read from <code>results/metrics.json</code>, and every figure is in
+  <code>results/figures/</code>. Both are written only by the scripts. With Python 3.12:</p>
+<pre>pip install -r requirements.txt
+python scripts/00_download_data.py     # download + SHA-256 check
+python scripts/01_eda.py               # exploration (development set only)
+python scripts/02_baselines.py         # 3 non-AI baselines, 5-fold CV
+python scripts/03_models.py            # 2 models x 3 feature sets, tuning + thresholds
+python scripts/03b_cv_fairness.py      # main vs. no_relationship by sex (CV)
+python scripts/04_test_eval.py         # one-time test-set evaluation
+python scripts/05_failure_analysis.py  # failures + confident-error sample
+python -m pytest -q tests              # unit tests incl. unexpected input</pre>
+<p>All results reproduce exactly (<code>random_state=42</code>), except training times, which depend on
+  hardware. See the <a href="https://github.com/nori2027-maker/adult-income-ml#readme">README</a> for
+  details, and <a href="https://github.com/nori2027-maker/adult-income-ml/blob/main/docs/decisions.md">docs/decisions.md</a>
+  for the reason behind every design choice.</p>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Data: Becker, B. &amp; Kohavi, R. (1996). Adult [Dataset]. UCI Machine Learning Repository, CC BY 4.0.
+    Code: <a href="https://github.com/nori2027-maker/adult-income-ml">github.com/nori2027-maker/adult-income-ml</a>.
+    Built with an AI coding assistant (Claude Code). Every design decision was reviewed and made by the author.
+  </div>
+</footer>
+
+<script>
+(async function () {
+  "use strict";
+  let M;
+  try {
+    const res = await fetch("../results/metrics.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    M = await res.json();
+  } catch (e) {
+    document.getElementById("load-error").style.display = "block";
+    return;
+  }
+
+  const get = (path) => path.split("/").reduce((o, k) => (o == null ? undefined : o[k]), M);
+  const P3 = M.phase3_models.models, P3B = M.phase3b_cv_fairness.feature_sets, P4 = M.phase4_test.results;
+
+  // Derived values: simple arithmetic on stored numbers (nothing typed by hand).
+  const r4 = (x) => Math.round(x * 1e4) / 1e4;
+  const norelKey = Object.keys(P3B.no_relationship.by_sex_at_each_threshold).find((k) => k.startsWith("main_threshold_"));
+  const norelAtMain = P3B.no_relationship.by_sex_at_each_threshold[norelKey];
+  const D = {
+    final_test_minus_cv_abs: r4(Math.abs(P4.hgb_main.test_minus_cv.f1)),
+    final_minus_rule_c: r4(P4.hgb_main.test.f1 - P4.baseline_considered_rule.test.f1),
+    husband_female_share: M.phase1_eda.female_share.relationship.Husband.rate,
+    wife_female_share: M.phase1_eda.female_share.relationship.Wife.rate,
+    married_male_share: 1 - M.phase1_eda.female_share.marital_status["Married-civ-spouse"].rate,
+    norel_gap_at_main_threshold: r4(norelAtMain.Male.recall - norelAtMain.Female.recall),
+  };
+
+  const fmt = {
+    f1: (x) => x.toFixed(1), f2: (x) => x.toFixed(2), f3: (x) => x.toFixed(3), f4: (x) => x.toFixed(4),
+    sf4: (x) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(4),
+    pct0: (x) => (x * 100).toFixed(0) + "%", pct1: (x) => (x * 100).toFixed(1) + "%",
+    int: (x) => Math.round(x).toLocaleString("en-US"),
+    edu: (s) => ({ "HS-grad": "high-school" }[s] || s),
+    s: (x) => String(x),
+  };
+  const show = (v, f) => (v == null ? "n/a" : (fmt[f] || fmt.s)(v));
+
+  document.querySelectorAll("[data-v]").forEach((el) => {
+    const key = el.dataset.v;
+    const v = key.startsWith("=") ? D[key.slice(1)] : get(key);
+    el.textContent = show(v, el.dataset.f || "s");
+    if (v == null) el.title = "missing in metrics.json: " + key;
+  });
+
+  // --- Table helpers -------------------------------------------------------------
+  const table = (id, head, rows, finalIdx = -1) => {
+    const t = document.getElementById(id);
+    t.innerHTML = "<thead><tr>" + head.map((h, i) => `<th${i === 0 ? ' class="l"' : ""}>${h}</th>`).join("") +
+      "</tr></thead><tbody>" + rows.map((r, i) => `<tr${i === finalIdx ? ' class="final"' : ""}>` +
+      r.map((c, j) => `<td${j === 0 ? ' class="l"' : ""}>${c}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  };
+  const f4 = fmt.f4, pct1 = fmt.pct1, int = fmt.int, sf4 = fmt.sf4;
+  const code = (s) => `<code>${s}</code>`;
+
+  document.getElementById("features-used").innerHTML = M.phase0_data.model_features.map(code).join(", ");
+
+  // Data summary
+  const d0 = M.phase0_data;
+  table("tbl-data", ["", "Development set (adult.data)", "Test set (adult.test)"], [
+    ["Rows", int(d0.train.n_rows), int(d0.test.n_rows)],
+    ["Earn &gt;$50K", `${int(d0.train.n_positive)} (${pct1(d0.train.positive_rate)})`, `${int(d0.test.n_positive)} (${pct1(d0.test.positive_rate)})`],
+    ["Rows with a missing value", int(d0.train.rows_with_any_missing), int(d0.test.rows_with_any_missing)],
+    ["Duplicate rows", int(d0.train.duplicate_rows), int(d0.test.duplicate_rows)],
+  ]);
+
+  // Models x feature sets (CV)
+  const kinds = [["logistic_regression", "Logistic regression"], ["hist_gradient_boosting", "Gradient boosting (HGB)"]];
+  const fsets = ["main", "no_capital", "no_relationship"];
+  const modelRows = [];
+  kinds.forEach(([k, label]) => fsets.forEach((fs) => {
+    const r = P3[k][fs], m = r.cv_tuned_threshold.mean, s = r.cv_tuned_threshold.std;
+    modelRows.push([`${label}, ${fs}`, f4(r.cv_tuned_threshold.threshold), `<strong>${f4(m.f1)}</strong> ± ${f4(s.f1)}`,
+      f4(m.precision), f4(m.recall), f4(m.pr_auc), f4(m.roc_auc), f4(m.accuracy), r.fit_seconds_mean.toFixed(2) + " s"]);
+  }));
+  const bc = M.phase3_models.baseline_c.mean;
+  modelRows.push(["Baseline (c): rule", "—", f4(bc.f1), f4(bc.precision), f4(bc.recall), f4(bc.pr_auc), f4(bc.roc_auc), f4(bc.accuracy), "—"]);
+  table("tbl-models", ["Model, feature set", "Threshold", "F1 ± sd", "Precision", "Recall", "PR-AUC", "ROC-AUC", "Accuracy", "Fit time"], modelRows, 3);
+
+  // Test results, all methods
+  const order = ["hgb_main", "lr_main", "hgb_no_capital", "hgb_no_relationship", "baseline_considered_rule", "baseline_education_rule", "baseline_majority"];
+  table("tbl-test", ["Method", "F1 (95% CI)", "Precision", "Recall", "PR-AUC", "ROC-AUC", "Accuracy", "vs. CV"],
+    order.map((k) => {
+      const r = P4[k], t = r.test;
+      return [r.label, `<strong>${f4(t.f1)}</strong> (${r.f1_95ci[0].toFixed(3)}–${r.f1_95ci[1].toFixed(3)})`, f4(t.precision), f4(t.recall),
+        f4(t.pr_auc), f4(t.roc_auc), f4(t.accuracy), r.test_minus_cv ? sf4(r.test_minus_cv.f1) : "—"];
+    }), 0);
+
+  // Baselines: CV and test
+  const B2 = M.phase2_baselines.baselines;
+  table("tbl-baselines", ["Rule", "CV F1", "Test F1", "Test precision", "Test recall", "Test accuracy"],
+    ["baseline_majority", "baseline_education_rule", "baseline_considered_rule"].map((k) =>
+      [B2[k].label, f4(B2[k].mean.f1), `<strong>${f4(P4[k].test.f1)}</strong>`, f4(P4[k].test.precision), f4(P4[k].test.recall), pct1(P4[k].test.accuracy)])
+    .concat([[P4.hgb_main.label, f4(P3.hist_gradient_boosting.main.cv_tuned_threshold.mean.f1), `<strong>${f4(P4.hgb_main.test.f1)}</strong>`,
+      f4(P4.hgb_main.test.precision), f4(P4.hgb_main.test.recall), pct1(P4.hgb_main.test.accuracy)]]), 3);
+
+  // Weakest groups
+  const dimLabel = { age_group: "Age", education: "Education", occupation: "Occupation", hours_per_week: "Hours/week", race: "Race" };
+  table("tbl-weakest", ["Group", "n", "Actual &gt;50K", "Base rate", "Precision", "Recall", "F1 (95% CI)"],
+    M.phase5_failure.weakest_groups_by_f1.map((r) => [`${dimLabel[r.dimension]}: ${r.group}`, int(r.n), int(r.n_positive),
+      pct1(r.actual_positive_rate), f4(r.precision), `<strong>${f4(r.recall)}</strong>`, `${f4(r.f1)} (${r.f1_95ci[0].toFixed(2)}–${r.f1_95ci[1].toFixed(2)})`]));
+
+  // Fairness, CV
+  const fairRows = (src) => ["main", "no_relationship"].flatMap((fs) => {
+    const r = src[fs];
+    return ["Male", "Female"].map((g) => {
+      const b = r.by_sex[g];
+      return [`${fs}, ${g}`, f4(b.precision), f4(b.recall), f4(b.f1), pct1(b.selection_rate), pct1(b.actual_positive_rate)];
+    }).concat([[`${fs}: gap (men − women)`, sf4(r.gap_male_minus_female.precision), `<strong>${sf4(r.gap_male_minus_female.recall)}</strong>`,
+      sf4(r.gap_male_minus_female.f1), "", ""]]);
+  });
+  table("tbl-fair-cv", ["HGB feature set, group", "Precision", "Recall", "F1", "Predicted &gt;50K", "Actual &gt;50K"], fairRows(P3B));
+
+  // Fairness, test
+  table("tbl-fair-test", ["Model (test set)", "Recall, men", "Recall, women", "Recall gap", "F1 gap", "Predicted &gt;50K, women", "Actual &gt;50K, women"],
+    ["hgb_main", "hgb_no_relationship", "lr_main", "hgb_no_capital"].map((k) => {
+      const s = P4[k].by_sex;
+      return [P4[k].label, f4(s.Male.recall), f4(s.Female.recall), `<strong>${sf4(s.gap_male_minus_female.recall)}</strong>`,
+        sf4(s.gap_male_minus_female.f1), pct1(s.Female.selection_rate), pct1(s.Female.actual_positive_rate)];
+    }), 0);
+})();
+</script>
+</body>
+</html>

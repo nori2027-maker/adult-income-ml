@@ -3001,6 +3001,56 @@
     }
   },
   "phase5_failure": {
+    "error_traits": {
+      "false_positives": {
+        "n": 10,
+        "married_men_husband": 8,
+        "exec_or_prof_job": 9,
+        "masters_or_higher": 7,
+        "any_capital_gain_or_loss": 5,
+        "most_confident": {
+          "education": "HS-grad",
+          "capital_gain": 41310,
+          "capital_loss": 0,
+          "hours_per_week": 90,
+          "probability_over_50k": 0.9875
+        }
+      },
+      "false_negatives": {
+        "n": 10,
+        "age_30_or_younger": 9,
+        "never_married": 8,
+        "no_bachelors_degree": 8,
+        "any_capital_gain": 0,
+        "under_20_hours": 2,
+        "under_20_hours_range": [
+          10,
+          15
+        ]
+      }
+    },
+    "input_validation_allowed_ranges": {
+      "age": [
+        0,
+        120
+      ],
+      "education_num": [
+        1,
+        16
+      ],
+      "capital_gain": [
+        0,
+        99999
+      ],
+      "capital_loss": [
+        0,
+        null
+      ],
+      "hours_per_week": [
+        1,
+        99
+      ]
+    },
     "data": "held-out test set; final model and threshold unchanged from Phase 4",
     "check_f1_matches_phase4": 0.7235,
     "min_positives_to_judge": 30,

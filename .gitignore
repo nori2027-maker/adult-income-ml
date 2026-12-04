@@ -1,6 +1,9 @@
 # Raw data is downloaded by scripts/00_download_data.py, not committed
 data/raw/
 
+# Local editor/assistant settings
+.claude/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
