@@ -1,0 +1,471 @@
+{
+  "phase0_data": {
+    "source_url": "https://archive.ics.uci.edu/static/public/2/adult.zip",
+    "sha256": {
+      "adult.data": "5b00264637dbfec36bdeaab5676b0b309ff9eb788d63554ca0a249491c86603d",
+      "adult.test": "a2a9044bc167a35b2361efbabec64e89d69ce82d9790d2980119aac5fd7e9c05",
+      "adult.names": "c248284c0b5de30c9e1958d6cdd168a34a654758b620e68f46aefa83fc0a576a"
+    },
+    "checksums_pinned": true,
+    "train": {
+      "n_rows": 32561,
+      "n_positive": 7841,
+      "positive_rate": 0.2408,
+      "missing_values_by_column": {
+        "workclass": 1836,
+        "occupation": 1843,
+        "native_country": 583
+      },
+      "rows_with_any_missing": 2399,
+      "duplicate_rows": 24
+    },
+    "test": {
+      "n_rows": 16281,
+      "n_positive": 3846,
+      "positive_rate": 0.2362,
+      "missing_values_by_column": {
+        "workclass": 963,
+        "occupation": 966,
+        "native_country": 274
+      },
+      "rows_with_any_missing": 1221,
+      "duplicate_rows": 5
+    },
+    "model_features": [
+      "age",
+      "workclass",
+      "education_num",
+      "marital_status",
+      "occupation",
+      "relationship",
+      "capital_gain",
+      "capital_loss",
+      "hours_per_week",
+      "native_country"
+    ],
+    "model_features_no_capital": [
+      "age",
+      "workclass",
+      "education_num",
+      "marital_status",
+      "occupation",
+      "relationship",
+      "hours_per_week",
+      "native_country"
+    ],
+    "dropped_columns": [
+      "fnlwgt",
+      "education"
+    ],
+    "fairness_only_columns": [
+      "sex",
+      "race"
+    ]
+  },
+  "phase1_eda": {
+    "split": "train (development set only)",
+    "n_rows": 32561,
+    "class_counts": {
+      "<=50K": 24720,
+      ">50K": 7841
+    },
+    "majority_class_accuracy": 0.7592,
+    "positive_rate_by_category": {
+      "marital_status": {
+        "Never-married": {
+          "n": 10683,
+          "rate": 0.046
+        },
+        "Separated": {
+          "n": 1025,
+          "rate": 0.0644
+        },
+        "Married-spouse-absent": {
+          "n": 418,
+          "rate": 0.0813
+        },
+        "Widowed": {
+          "n": 993,
+          "rate": 0.0856
+        },
+        "Divorced": {
+          "n": 4443,
+          "rate": 0.1042
+        },
+        "Married-AF-spouse": {
+          "n": 23,
+          "rate": 0.4348
+        },
+        "Married-civ-spouse": {
+          "n": 14976,
+          "rate": 0.4468
+        }
+      },
+      "relationship": {
+        "Own-child": {
+          "n": 5068,
+          "rate": 0.0132
+        },
+        "Other-relative": {
+          "n": 981,
+          "rate": 0.0377
+        },
+        "Unmarried": {
+          "n": 3446,
+          "rate": 0.0633
+        },
+        "Not-in-family": {
+          "n": 8305,
+          "rate": 0.1031
+        },
+        "Husband": {
+          "n": 13193,
+          "rate": 0.4486
+        },
+        "Wife": {
+          "n": 1568,
+          "rate": 0.4751
+        }
+      },
+      "workclass": {
+        "Never-worked": {
+          "n": 7,
+          "rate": 0.0
+        },
+        "Without-pay": {
+          "n": 14,
+          "rate": 0.0
+        },
+        "Missing": {
+          "n": 1836,
+          "rate": 0.104
+        },
+        "Private": {
+          "n": 22696,
+          "rate": 0.2187
+        },
+        "State-gov": {
+          "n": 1298,
+          "rate": 0.272
+        },
+        "Self-emp-not-inc": {
+          "n": 2541,
+          "rate": 0.2849
+        },
+        "Local-gov": {
+          "n": 2093,
+          "rate": 0.2948
+        },
+        "Federal-gov": {
+          "n": 960,
+          "rate": 0.3865
+        },
+        "Self-emp-inc": {
+          "n": 1116,
+          "rate": 0.5573
+        }
+      },
+      "occupation": {
+        "Priv-house-serv": {
+          "n": 149,
+          "rate": 0.0067
+        },
+        "Other-service": {
+          "n": 3295,
+          "rate": 0.0416
+        },
+        "Handlers-cleaners": {
+          "n": 1370,
+          "rate": 0.0628
+        },
+        "Missing": {
+          "n": 1843,
+          "rate": 0.1036
+        },
+        "Armed-Forces": {
+          "n": 9,
+          "rate": 0.1111
+        },
+        "Farming-fishing": {
+          "n": 994,
+          "rate": 0.1157
+        },
+        "Machine-op-inspct": {
+          "n": 2002,
+          "rate": 0.1249
+        },
+        "Adm-clerical": {
+          "n": 3770,
+          "rate": 0.1345
+        },
+        "Transport-moving": {
+          "n": 1597,
+          "rate": 0.2004
+        },
+        "Craft-repair": {
+          "n": 4099,
+          "rate": 0.2266
+        },
+        "Sales": {
+          "n": 3650,
+          "rate": 0.2693
+        },
+        "Tech-support": {
+          "n": 928,
+          "rate": 0.305
+        },
+        "Protective-serv": {
+          "n": 649,
+          "rate": 0.3251
+        },
+        "Prof-specialty": {
+          "n": 4140,
+          "rate": 0.449
+        },
+        "Exec-managerial": {
+          "n": 4066,
+          "rate": 0.484
+        }
+      }
+    },
+    "positive_rate_by_education_num": {
+      "1": {
+        "education": "Preschool",
+        "n": 51,
+        "rate": 0.0
+      },
+      "2": {
+        "education": "1st-4th",
+        "n": 168,
+        "rate": 0.0357
+      },
+      "3": {
+        "education": "5th-6th",
+        "n": 333,
+        "rate": 0.048
+      },
+      "4": {
+        "education": "7th-8th",
+        "n": 646,
+        "rate": 0.0619
+      },
+      "5": {
+        "education": "9th",
+        "n": 514,
+        "rate": 0.0525
+      },
+      "6": {
+        "education": "10th",
+        "n": 933,
+        "rate": 0.0665
+      },
+      "7": {
+        "education": "11th",
+        "n": 1175,
+        "rate": 0.0511
+      },
+      "8": {
+        "education": "12th",
+        "n": 433,
+        "rate": 0.0762
+      },
+      "9": {
+        "education": "HS-grad",
+        "n": 10501,
+        "rate": 0.1595
+      },
+      "10": {
+        "education": "Some-college",
+        "n": 7291,
+        "rate": 0.1902
+      },
+      "11": {
+        "education": "Assoc-voc",
+        "n": 1382,
+        "rate": 0.2612
+      },
+      "12": {
+        "education": "Assoc-acdm",
+        "n": 1067,
+        "rate": 0.2484
+      },
+      "13": {
+        "education": "Bachelors",
+        "n": 5355,
+        "rate": 0.4148
+      },
+      "14": {
+        "education": "Masters",
+        "n": 1723,
+        "rate": 0.5566
+      },
+      "15": {
+        "education": "Prof-school",
+        "n": 576,
+        "rate": 0.7344
+      },
+      "16": {
+        "education": "Doctorate",
+        "n": 413,
+        "rate": 0.7409
+      }
+    },
+    "numeric_median_by_class": {
+      "age": {
+        "<=50K": 34.0,
+        ">50K": 44.0
+      },
+      "hours_per_week": {
+        "<=50K": 40.0,
+        ">50K": 40.0
+      }
+    },
+    "capital": {
+      "share_capital_gain_zero": 0.9167,
+      "share_capital_loss_zero": 0.9533,
+      "share_both_zero": 0.8701,
+      "n_capital_gain_99999": 159,
+      "positive_rate_capital_gain_99999": 1.0,
+      "positive_rate_by_group": {
+        "both = 0": {
+          "n": 28330,
+          "rate": 0.1903
+        },
+        "capital_loss > 0": {
+          "n": 1519,
+          "rate": 0.5089
+        },
+        "capital_gain > 0": {
+          "n": 2712,
+          "rate": 0.6184
+        }
+      }
+    },
+    "missing_patterns": {
+      "occupation": {
+        "n": 7,
+        "rate": 0.0
+      },
+      "workclass + occupation": {
+        "n": 1809,
+        "rate": 0.1034
+      },
+      "workclass + occupation + native_country": {
+        "n": 27,
+        "rate": 0.1481
+      },
+      "no missing": {
+        "n": 30162,
+        "rate": 0.2489
+      },
+      "native_country": {
+        "n": 556,
+        "rate": 0.2554
+      }
+    },
+    "occupation_missing_and_workclass_missing": 1836,
+    "female_share": {
+      "overall": 0.3308,
+      "relationship": {
+        "Husband": {
+          "n": 13193,
+          "rate": 0.0001
+        },
+        "Other-relative": {
+          "n": 981,
+          "rate": 0.4383
+        },
+        "Own-child": {
+          "n": 5068,
+          "rate": 0.443
+        },
+        "Not-in-family": {
+          "n": 8305,
+          "rate": 0.4666
+        },
+        "Unmarried": {
+          "n": 3446,
+          "rate": 0.7702
+        },
+        "Wife": {
+          "n": 1568,
+          "rate": 0.9987
+        }
+      },
+      "marital_status": {
+        "Married-civ-spouse": {
+          "n": 14976,
+          "rate": 0.1106
+        },
+        "Never-married": {
+          "n": 10683,
+          "rate": 0.4462
+        },
+        "Married-spouse-absent": {
+          "n": 418,
+          "rate": 0.4904
+        },
+        "Divorced": {
+          "n": 4443,
+          "rate": 0.6014
+        },
+        "Married-AF-spouse": {
+          "n": 23,
+          "rate": 0.6087
+        },
+        "Separated": {
+          "n": 1025,
+          "rate": 0.6156
+        },
+        "Widowed": {
+          "n": 993,
+          "rate": 0.8308
+        }
+      }
+    },
+    "positive_rate_by_group": {
+      "sex": {
+        "Female": {
+          "n": 10771,
+          "rate": 0.1095
+        },
+        "Male": {
+          "n": 21790,
+          "rate": 0.3057
+        }
+      },
+      "race": {
+        "Other": {
+          "n": 271,
+          "rate": 0.0923
+        },
+        "Amer-Indian-Eskimo": {
+          "n": 311,
+          "rate": 0.1158
+        },
+        "Black": {
+          "n": 3124,
+          "rate": 0.1239
+        },
+        "White": {
+          "n": 27816,
+          "rate": 0.2559
+        },
+        "Asian-Pac-Islander": {
+          "n": 1039,
+          "rate": 0.2656
+        }
+      }
+    },
+    "figures": {
+      "class_balance": "results/figures/eda_01_class_balance.png",
+      "positive_rate_by_category": "results/figures/eda_02_positive_rate_by_category.png",
+      "positive_rate_by_education": "results/figures/eda_03_positive_rate_by_education.png",
+      "numeric_by_class": "results/figures/eda_04_numeric_by_class.png",
+      "capital": "results/figures/eda_05_capital.png",
+      "missing": "results/figures/eda_06_missing_values.png",
+      "female_share": "results/figures/eda_07_female_share_relationship_marital.png",
+      "positive_rate_by_sex_race": "results/figures/eda_08_positive_rate_by_sex_race.png"
+    }
+  }
+}
