@@ -109,14 +109,16 @@ def main() -> int:
         for k, r in edu.iterrows()}
 
     # 4. Numeric features by class ----------------------------------------------
-    num_cols = [("age", np.arange(17, 92, 3)), ("hours_per_week", np.arange(0, 101, 4))]
+    num_cols = [("age", np.arange(17, 92, 3), "Age (years)"),
+                ("hours_per_week", np.arange(0, 101, 4), "Hours per week")]
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
     metrics["numeric_median_by_class"] = {}
-    for ax, (col, bins) in zip(axes, num_cols):
+    for ax, (col, bins, xlabel) in zip(axes, num_cols):
         for cls in (0, 1):
             ax.hist(df.loc[y == cls, col], bins=bins, density=True, histtype="step",
                     linewidth=2, color=CLASS_COLORS[cls], label=CLASS_NAMES[cls])
         ax.set_title(col)
+        ax.set_xlabel(xlabel)
         ax.set_ylabel("Density")
         ax.legend()
         metrics["numeric_median_by_class"][col] = {

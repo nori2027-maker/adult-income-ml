@@ -467,5 +467,325 @@
       "female_share": "results/figures/eda_07_female_share_relationship_marital.png",
       "positive_rate_by_sex_race": "results/figures/eda_08_positive_rate_by_sex_race.png"
     }
+  },
+  "phase2_baselines": {
+    "cv": {
+      "n_splits": 5,
+      "stratified": true,
+      "shuffle": true,
+      "random_state": 42,
+      "n_rows": 32561
+    },
+    "primary_metric": "f1",
+    "baselines": {
+      "baseline_majority": {
+        "mean": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "pr_auc": 0.2408,
+          "roc_auc": 0.5,
+          "accuracy": 0.7592
+        },
+        "std": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "pr_auc": 0.0,
+          "roc_auc": 0.0,
+          "accuracy": 0.0
+        },
+        "folds": [
+          {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "pr_auc": 0.2409,
+            "roc_auc": 0.5,
+            "accuracy": 0.7591
+          },
+          {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "pr_auc": 0.2408,
+            "roc_auc": 0.5,
+            "accuracy": 0.7592
+          },
+          {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "pr_auc": 0.2408,
+            "roc_auc": 0.5,
+            "accuracy": 0.7592
+          },
+          {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "pr_auc": 0.2408,
+            "roc_auc": 0.5,
+            "accuracy": 0.7592
+          },
+          {
+            "f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "pr_auc": 0.2408,
+            "roc_auc": 0.5,
+            "accuracy": 0.7592
+          }
+        ],
+        "threshold": 0.5,
+        "confusion_oof": {
+          "tn": 24720,
+          "fp": 0,
+          "fn": 7841,
+          "tp": 0
+        },
+        "label": "(a) Always <=50K"
+      },
+      "baseline_education_rule": {
+        "mean": {
+          "f1": 0.4914,
+          "precision": 0.4847,
+          "recall": 0.4985,
+          "pr_auc": 0.3624,
+          "roc_auc": 0.6652,
+          "accuracy": 0.7515
+        },
+        "std": {
+          "f1": 0.0051,
+          "precision": 0.0067,
+          "recall": 0.0079,
+          "pr_auc": 0.0038,
+          "roc_auc": 0.0034,
+          "accuracy": 0.0034
+        },
+        "folds": [
+          {
+            "f1": 0.4953,
+            "precision": 0.4915,
+            "recall": 0.499,
+            "pr_auc": 0.366,
+            "roc_auc": 0.6676,
+            "accuracy": 0.755
+          },
+          {
+            "f1": 0.4818,
+            "precision": 0.4783,
+            "recall": 0.4853,
+            "pr_auc": 0.3561,
+            "roc_auc": 0.6587,
+            "accuracy": 0.7486
+          },
+          {
+            "f1": 0.4907,
+            "precision": 0.4777,
+            "recall": 0.5045,
+            "pr_auc": 0.3603,
+            "roc_auc": 0.6648,
+            "accuracy": 0.7479
+          },
+          {
+            "f1": 0.4949,
+            "precision": 0.4822,
+            "recall": 0.5083,
+            "pr_auc": 0.3635,
+            "roc_auc": 0.6676,
+            "accuracy": 0.7502
+          },
+          {
+            "f1": 0.4946,
+            "precision": 0.4936,
+            "recall": 0.4955,
+            "pr_auc": 0.3661,
+            "roc_auc": 0.6672,
+            "accuracy": 0.7561
+          }
+        ],
+        "threshold": 0.5,
+        "confusion_oof": {
+          "tn": 20562,
+          "fp": 4158,
+          "fn": 3932,
+          "tp": 3909
+        },
+        "label": "(b) education_num >= 13"
+      },
+      "baseline_considered_rule": {
+        "mean": {
+          "f1": 0.5862,
+          "precision": 0.6529,
+          "recall": 0.5319,
+          "pr_auc": 0.46,
+          "roc_auc": 0.7211,
+          "accuracy": 0.8192
+        },
+        "std": {
+          "f1": 0.0049,
+          "precision": 0.0071,
+          "recall": 0.006,
+          "pr_auc": 0.0048,
+          "roc_auc": 0.003,
+          "accuracy": 0.0023
+        },
+        "folds": [
+          {
+            "f1": 0.5954,
+            "precision": 0.6646,
+            "recall": 0.5392,
+            "pr_auc": 0.4693,
+            "roc_auc": 0.7264,
+            "accuracy": 0.8234
+          },
+          {
+            "f1": 0.5828,
+            "precision": 0.656,
+            "recall": 0.5242,
+            "pr_auc": 0.4585,
+            "roc_auc": 0.7185,
+            "accuracy": 0.8193
+          },
+          {
+            "f1": 0.5819,
+            "precision": 0.6479,
+            "recall": 0.5281,
+            "pr_auc": 0.4558,
+            "roc_auc": 0.7185,
+            "accuracy": 0.8173
+          },
+          {
+            "f1": 0.5868,
+            "precision": 0.6441,
+            "recall": 0.5389,
+            "pr_auc": 0.4581,
+            "roc_auc": 0.7222,
+            "accuracy": 0.8173
+          },
+          {
+            "f1": 0.5843,
+            "precision": 0.652,
+            "recall": 0.5293,
+            "pr_auc": 0.4585,
+            "roc_auc": 0.7199,
+            "accuracy": 0.8186
+          }
+        ],
+        "threshold": 0.5,
+        "confusion_oof": {
+          "tn": 22502,
+          "fp": 2218,
+          "fn": 3670,
+          "tp": 4171
+        },
+        "label": "(c) Married & degree, or capital gain"
+      }
+    },
+    "preprocessing": {
+      "main": {
+        "n_input_columns": 10,
+        "n_output_columns": 69,
+        "infrequent_categories_merged": {
+          "workclass": [
+            "Never-worked",
+            "Without-pay"
+          ],
+          "marital_status": [
+            "Married-AF-spouse"
+          ],
+          "occupation": [
+            "Armed-Forces"
+          ],
+          "native_country": [
+            "Cambodia",
+            "Ecuador",
+            "France",
+            "Greece",
+            "Holand-Netherlands",
+            "Honduras",
+            "Hong",
+            "Hungary",
+            "Ireland",
+            "Laos",
+            "Outlying-US(Guam-USVI-etc)",
+            "Scotland",
+            "Thailand",
+            "Trinadad&Tobago",
+            "Yugoslavia"
+          ]
+        }
+      },
+      "no_capital": {
+        "n_input_columns": 8,
+        "n_output_columns": 67,
+        "infrequent_categories_merged": {
+          "workclass": [
+            "Never-worked",
+            "Without-pay"
+          ],
+          "marital_status": [
+            "Married-AF-spouse"
+          ],
+          "occupation": [
+            "Armed-Forces"
+          ],
+          "native_country": [
+            "Cambodia",
+            "Ecuador",
+            "France",
+            "Greece",
+            "Holand-Netherlands",
+            "Honduras",
+            "Hong",
+            "Hungary",
+            "Ireland",
+            "Laos",
+            "Outlying-US(Guam-USVI-etc)",
+            "Scotland",
+            "Thailand",
+            "Trinadad&Tobago",
+            "Yugoslavia"
+          ]
+        }
+      },
+      "no_relationship": {
+        "n_input_columns": 9,
+        "n_output_columns": 63,
+        "infrequent_categories_merged": {
+          "workclass": [
+            "Never-worked",
+            "Without-pay"
+          ],
+          "marital_status": [
+            "Married-AF-spouse"
+          ],
+          "occupation": [
+            "Armed-Forces"
+          ],
+          "native_country": [
+            "Cambodia",
+            "Ecuador",
+            "France",
+            "Greece",
+            "Holand-Netherlands",
+            "Honduras",
+            "Hong",
+            "Hungary",
+            "Ireland",
+            "Laos",
+            "Outlying-US(Guam-USVI-etc)",
+            "Scotland",
+            "Thailand",
+            "Trinadad&Tobago",
+            "Yugoslavia"
+          ]
+        }
+      }
+    },
+    "figures": {
+      "baselines_cv": "results/figures/baselines_cv.png"
+    }
   }
 }

@@ -7,8 +7,8 @@ evaluates them only on held-out data, and analyzes where they fail.
 
 Course project for MIT 15.561 (HW4: AI-Assisted Machine Learning Project).
 
-> Status: work in progress. Phase 0 (setup and data) and Phase 1 (exploratory
-> analysis) are complete.
+> Status: work in progress. Phases 0 (setup and data), 1 (exploratory
+> analysis) and 2 (CV setup and baselines) are complete.
 
 ## Repository layout
 
@@ -38,12 +38,19 @@ python scripts/00_download_data.py
 
 # 4. Phase 1: exploratory analysis (development set only)
 python scripts/01_eda.py
+
+# 5. Phase 2: non-AI baselines scored with 5-fold CV (development set only)
+python scripts/02_baselines.py
+
+# Unit tests (no data download needed)
+python -m pytest -q tests
 ```
 
 | Step | Writes |
 |---|---|
 | 3 | `phase0_data` in `results/metrics.json`. Stops with an error if the files do not match the pinned checksums. |
 | 4 | `phase1_eda` in `results/metrics.json`, and `results/figures/eda_01` to `eda_08` |
+| 5 | `phase2_baselines` in `results/metrics.json`, and `results/figures/baselines_cv.png` |
 
 > Windows note: if `pip install` fails with a "No such file or directory" error,
 > your project path is probably too long. Create the virtual environment at a

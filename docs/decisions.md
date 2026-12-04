@@ -27,7 +27,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   can be compared with published work. Both splits have a similar positive rate
   (24.08% vs 23.62%), so the split is not badly skewed.
 
-### D3. Model selection by stratified 5-fold cross-validation — Planned (Phase 2)
+### D3. Model selection by stratified 5-fold cross-validation — Implemented (Phase 2)
 - **Decision:** All comparisons during development use stratified 5-fold CV on
   the development set (`random_state=42`).
 - **Why:** CV gives a mean and a spread for each metric, so we can see if a
@@ -44,7 +44,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   handled, the test labels would never match the training labels. Failing loudly
   on schema problems is safer than training on corrupted data.
 
-### D5. Keep rows with missing values and duplicate rows — Implemented (Phase 0), missing-value encoding Planned (Phase 2)
+### D5. Keep rows with missing values and duplicate rows — Implemented (Phases 0 and 2)
 - **Decision:** Rows with missing `workclass`, `occupation` or `native_country`
   (2,399 development rows, 7.4%) are kept. Missing values will be encoded as
   their own category ("Missing"). The 24 duplicate rows in the development set
@@ -64,8 +64,9 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   score optimistic. Phase 0 only counted the test set's rows, missing values and
   class balance to check that the file is valid.
 
-### D18. Rare categories are grouped — Planned (Phase 2)
-- **Decision:** One-hot encoding will use `min_frequency` so that very rare
+### D18. Rare categories are grouped — Implemented (Phase 2)
+- **Decision:** One-hot encoding uses `min_frequency=30` (about 0.1% of the
+  development set) so that very rare
   categories are merged into an "infrequent" bucket, and
   `handle_unknown="infrequent_if_exist"` so that a category never seen in
   training does not crash prediction.
@@ -75,6 +76,10 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   With 5-fold CV, some folds may not contain them at all, and their
   estimated effects would be pure noise. The same mechanism protects the
   prediction function against unexpected category values (Phase 5).
+- **Result:** The categories above, plus 15 rare values of `native_country`,
+  are merged (list in `phase2_baselines.preprocessing` in `metrics.json`).
+  Numeric columns also get median imputation, so a missing number at
+  prediction time does not crash the pipeline.
 
 ---
 
@@ -160,14 +165,33 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
 
 ## Methods
 
-### D12. Two non-AI baselines — Planned (Phase 2)
-- **Decision:** (a) Majority class: always predict `<=50K`. (b) A hand-written
-  rule based on simple domain knowledge (for example, married and Bachelor's or
-  higher, or `capital_gain > 0` → `>50K`). The exact rule is written before
-  looking at model results.
-- **Why:** The majority baseline shows why accuracy is misleading (its F1 is 0).
-  The rule baseline is the bar that ML must clear to be worth its added
-  complexity.
+### D12. Three non-AI baselines — Implemented (Phase 2)
+- **Decision:** All three are fixed rules with no learned parameters:
+  - **(a) Majority class:** predict `<=50K` for everyone.
+  - **(b) Simple rule:** `education_num >= 13` (Bachelors or higher) → `>50K`.
+  - **(c) Considered rule:** (married **and** `education_num >= 13`) **or**
+    `capital_gain > 0` → `>50K`. "Married" means `marital_status` is
+    `Married-civ-spouse` or `Married-AF-spouse` (living with a spouse);
+    `Married-spouse-absent` is not counted.
+- **Why:**
+  - (a) shows why accuracy alone is misleading: it gets ~76% accuracy but finds
+    no high earners (recall 0, F1 0).
+  - (b) is the simplest sensible one-variable rule. In the Phase 1 EDA the share
+    of >50K jumps at `education_num = 13` (19–26% below, 41% at Bachelors and
+    55–74% above).
+  - (c) combines the three strongest signals in the EDA: being married and
+    living with a spouse (45% >50K vs. 5–10% otherwise), a degree, and any
+    capital gain (62% >50K). It is the kind of rule a domain expert could
+    write by hand, so ML has to beat it to be worth its complexity.
+  - The rules were written before any model was trained and are never changed
+    based on model or test results.
+- **Caveat:** The cut-off 13 in (b) and (c) was chosen by looking at the whole
+  development set, including the rows that later serve as CV validation folds.
+  This makes the baselines' CV scores slightly optimistic. Because that only
+  makes the baselines harder to beat, it does not favor the ML models.
+- **Evaluation:** The baselines are scored on the same 5 CV validation folds as
+  the models (D3). Their scores are hard 0/1 predictions, so their PR-AUC and
+  ROC-AUC describe a single operating point, not a ranking.
 
 ### D13. Two ML models — Planned (Phase 3)
 - **Decision:** Logistic regression (one-hot + scaling) and
