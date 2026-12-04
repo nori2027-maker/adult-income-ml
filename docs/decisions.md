@@ -7,6 +7,23 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
 
 ## Data and evaluation protocol
 
+### D0. Dataset choice: UCI Adult — Decided (before Phase 0)
+- **Decision:** Use UCI Adult (Census Income) to predict whether income exceeds $50K.
+- **Candidates considered:** Default of Credit Card Clients, Bank Marketing,
+  SMS Spam Collection, College Scorecard, and UCI Adult.
+- **Criteria:**
+  - It can be downloaded without registration.
+  - It is a clean table with an unambiguous label.
+  - It connects to the course material: the data is imbalanced, so precision,
+    recall and F1 matter.
+- **Why Adult:** It links directly to the original interest in education and
+  income, its columns are easy to understand, and it comes with an official
+  train/test split. Default of Credit Card Clients was the runner-up, but its
+  columns are coded and some category values are undocumented.
+- **Framing:** The original interest ("MBA and salary") is a causal question
+  that observational data cannot answer. The project therefore asks a predictive
+  question: given education and other attributes, who is a high earner?
+
 ### D1. Data source and integrity checks — Implemented (Phase 0)
 - **Decision:** Download the UCI Adult dataset (id 2, CC BY 4.0) from
   `https://archive.ics.uci.edu/static/public/2/adult.zip` with a script.
