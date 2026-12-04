@@ -46,6 +46,9 @@ python scripts/02_baselines.py
 # 6. Phase 3: tune 2 models x 3 feature sets with 5-fold CV (a few minutes)
 python scripts/03_models.py
 
+# 7. Phase 3b: HGB main vs. no_relationship by sex (out-of-fold, CV only)
+python scripts/03b_cv_fairness.py
+
 # Unit tests (no data download needed)
 python -m pytest -q tests
 ```
@@ -56,6 +59,7 @@ python -m pytest -q tests
 | 4 | `phase1_eda` in `results/metrics.json`, and `results/figures/eda_01` to `eda_08` |
 | 5 | `phase2_baselines` in `results/metrics.json`, and `results/figures/baselines_cv.png` |
 | 6 | `phase3_models` in `results/metrics.json`, and `results/figures/models_*.png` |
+| 7 | `phase3b_cv_fairness` in `results/metrics.json`, and `results/figures/cv_fairness_by_sex.png` |
 
 Every number reproduces exactly, except training times (`fit_seconds_mean`,
 `predict_seconds_mean`), which depend on your hardware.

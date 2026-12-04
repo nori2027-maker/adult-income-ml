@@ -207,8 +207,72 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   (without scaling) so missing and unseen categories are handled the same way
   in both models (D5, D18). HGB's `early_stopping` is turned off so that the
   number of trees is fixed by the grid and results are fully deterministic.
-- **Which model becomes final:** The project owner decides after reviewing the
-  Phase 3 CV results. The test set is not used for this choice.
+- **Final model: HGB.** Logistic regression stays in the project as a
+  comparison model and is also evaluated on the test set in Phase 4.
+  The choice was made from the Phase 3 CV results only, before the test set was
+  used.
+  - **Accuracy:** with the main features, HGB's CV F1 is 0.733 vs. 0.691 for
+    logistic regression, a difference of about 0.04. The fold-to-fold standard
+    deviation of F1 is only 0.002–0.003 for each model, so the gap is more than
+    ten times larger than the noise and is not a lucky split. HGB is also
+    better on every secondary metric (PR-AUC 0.831 vs. 0.765).
+  - **Interpretability:** HGB cannot be read off from coefficients like
+    logistic regression. We make up for this with permutation importance (which
+    inputs the model relies on) and by keeping logistic regression as a
+    transparent comparison: both models rank the same top inputs
+    (`capital_gain`, `marital_status`, `education_num`).
+  - **Speed:** HGB trains in about 1 s vs. 0.2 s per fold. Both are fast
+    enough for this data size, so speed does not decide the choice.
+- **Feature set (main vs. no_relationship):** decided separately, see D22.
+
+### D22. Choose the final feature set from CV results by sex, before the test set — Decided (Phase 3b): HGB main
+- **Decision:** Choose between HGB `main` and HGB `no_relationship` using
+  out-of-fold CV predictions on the development set, grouped by sex
+  (`scripts/03b_cv_fairness.py`). The test set is not used for this choice.
+- **Why:** If we compared the two on the test set and then picked the one that
+  looked fairer, the test results would no longer be an unbiased estimate (D2).
+- **Evidence (CV, out-of-fold):**
+
+  | Feature set | Group | Precision | Recall | F1 | Predicted >50K | Actual >50K |
+  |---|---|---|---|---|---|---|
+  | main (thr 0.374) | Male | 0.702 | 0.780 | 0.739 | 0.339 | 0.306 |
+  | main (thr 0.374) | Female | 0.694 | 0.704 | 0.699 | 0.111 | 0.110 |
+  | no_relationship (thr 0.395) | Male | 0.711 | 0.766 | 0.738 | 0.330 | 0.306 |
+  | no_relationship (thr 0.395) | Female | 0.741 | 0.621 | 0.676 | 0.092 | 0.110 |
+
+  - Removing `relationship` **widens** the male–female recall gap
+    (+0.076 → +0.145) and the F1 gap (+0.040 → +0.062). It does not narrow them.
+  - The threshold is not the cause: scoring both models at the same threshold
+    gives nearly the same gaps (`by_sex_at_each_threshold` in `metrics.json`).
+  - The loss is concentrated among wives: recall for women with
+    `relationship = Wife` falls from 0.831 to 0.704, while other women barely
+    change (0.487 → 0.478). Without `relationship`, a married woman shares the
+    `Married-civ-spouse` category with husbands (89% of that category is male),
+    and the model can no longer use the fact that wives in this data have
+    a >50K rate (48%) similar to husbands (45%).
+  - Lesson: removing a proxy for a protected attribute does not automatically
+    make a model fairer. Here the proxy was helping the model recognize
+    high-earning women.
+- **Choice: HGB with the `main` feature set** (decided before the test set was
+  used).
+  - **Fairer in outcomes:** overall F1 is slightly higher (0.733 vs. 0.729), the
+    male–female recall gap is about half as large (+0.076 vs. +0.145), and the
+    share of women predicted >50K (11.1%) is almost the same as the share of
+    women who actually earn >50K (11.0%). With `no_relationship` that share drops
+    to 9.2%.
+  - **Why removing the proxy hurts women:** without `relationship`, married
+    women fall into the `Married-civ-spouse` group, which is 89% male. The model
+    can no longer recognize that wives in this data earn >50K about as often as
+    husbands, so it misses more high-earning women.
+  - **Limitation:** `main` uses `relationship` as an input, and this column
+    almost reveals sex (`Husband` / `Wife`). In regulated uses such as lending,
+    hiring or housing, using information this close to a protected attribute
+    may itself be a problem, regardless of the outcome metrics. Whether
+    "fairer outcomes" or "no proxy inputs" matters more depends on the use case
+    and its legal context, so this choice should be revisited before any
+    real-world use.
+
+  Status: **Decided — HGB main.**
 
 ### D19. Hyperparameters are tuned by CV PR-AUC — Implemented (Phase 3)
 - **Decision:** `GridSearchCV` with the same 5 folds, scoring
