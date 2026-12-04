@@ -7,9 +7,9 @@ evaluates them only on held-out data, and analyzes where they fail.
 
 Course project for MIT 15.561 (HW4: AI-Assisted Machine Learning Project).
 
-> Status: work in progress. Phases 0 (setup and data), 1 (exploratory
-> analysis), 2 (CV setup and baselines) and 3 (model training, CV only) are
-> complete. The test set has not been used yet.
+> Status: work in progress. Phases 0–4 are complete: data, exploratory
+> analysis, baselines, model training with CV, and the one-time test-set
+> evaluation. Final model: gradient boosting (HGB), test F1 0.724.
 
 ## Repository layout
 
@@ -49,6 +49,9 @@ python scripts/03_models.py
 # 7. Phase 3b: HGB main vs. no_relationship by sex (out-of-fold, CV only)
 python scripts/03b_cv_fairness.py
 
+# 8. Phase 4: score the frozen models on the held-out test set
+python scripts/04_test_eval.py
+
 # Unit tests (no data download needed)
 python -m pytest -q tests
 ```
@@ -60,6 +63,10 @@ python -m pytest -q tests
 | 5 | `phase2_baselines` in `results/metrics.json`, and `results/figures/baselines_cv.png` |
 | 6 | `phase3_models` in `results/metrics.json`, and `results/figures/models_*.png` |
 | 7 | `phase3b_cv_fairness` in `results/metrics.json`, and `results/figures/cv_fairness_by_sex.png` |
+| 8 | `phase4_test` in `results/metrics.json`, and `results/figures/test_*.png` |
+
+Steps 6–8 must run in order: step 7 and step 8 read the hyperparameters and
+thresholds that step 6 chose.
 
 Every number reproduces exactly, except training times (`fit_seconds_mean`,
 `predict_seconds_mean`), which depend on your hardware.

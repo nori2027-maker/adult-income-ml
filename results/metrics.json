@@ -2469,5 +2469,535 @@
     "figures": {
       "cv_fairness_by_sex": "results/figures/cv_fairness_by_sex.png"
     }
+  },
+  "phase4_test": {
+    "data": "held-out test set (adult.test), evaluated once",
+    "n_test": 16281,
+    "test_positive_rate": 0.2362,
+    "final_model": "hgb_main",
+    "frozen_settings": {
+      "hgb_main": {
+        "kind": "hist_gradient_boosting",
+        "feature_set": "main",
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 400,
+          "max_leaf_nodes": 15
+        },
+        "threshold": 0.3738
+      },
+      "lr_main": {
+        "kind": "logistic_regression",
+        "feature_set": "main",
+        "params": {
+          "C": 1.0
+        },
+        "threshold": 0.3333
+      },
+      "hgb_no_capital": {
+        "kind": "hist_gradient_boosting",
+        "feature_set": "no_capital",
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 200,
+          "max_leaf_nodes": 15
+        },
+        "threshold": 0.3174
+      },
+      "hgb_no_relationship": {
+        "kind": "hist_gradient_boosting",
+        "feature_set": "no_relationship",
+        "params": {
+          "learning_rate": 0.05,
+          "max_iter": 400,
+          "max_leaf_nodes": 15
+        },
+        "threshold": 0.3951
+      }
+    },
+    "frozen_settings_sha256": "514681407806c69235f72ae0f21bf0e395a564fd900382520f6f0a72a13c1240",
+    "training": "each ML model re-fit once on the full development set (32,561 rows)",
+    "bootstrap": {
+      "n_resamples": 1000,
+      "interval": "95% percentile",
+      "random_state": 42
+    },
+    "results": {
+      "baseline_majority": {
+        "label": "(a) Always <=50K",
+        "threshold": null,
+        "test": {
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "pr_auc": 0.2362,
+          "roc_auc": 0.5,
+          "accuracy": 0.7638
+        },
+        "f1_95ci": [
+          0.0,
+          0.0
+        ],
+        "confusion": {
+          "tn": 12435,
+          "fp": 0,
+          "fn": 3846,
+          "tp": 0
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confusion": {
+              "tn": 7604,
+              "fp": 0,
+              "fn": 3256,
+              "tp": 0
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "confusion": {
+              "tn": 4831,
+              "fp": 0,
+              "fn": 590,
+              "tp": 0
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "selection_rate": 0.0
+          }
+        }
+      },
+      "baseline_education_rule": {
+        "label": "(b) education_num >= 13",
+        "threshold": null,
+        "test": {
+          "f1": 0.4845,
+          "precision": 0.4727,
+          "recall": 0.4969,
+          "pr_auc": 0.3537,
+          "roc_auc": 0.6627,
+          "accuracy": 0.7502
+        },
+        "f1_95ci": [
+          0.4702,
+          0.4979
+        ],
+        "confusion": {
+          "tn": 10303,
+          "fp": 2132,
+          "fn": 1935,
+          "tp": 1911
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.2587,
+            "precision": 0.5635,
+            "recall": 0.4862,
+            "f1": 0.522,
+            "confusion": {
+              "tn": 6378,
+              "fp": 1226,
+              "fn": 1673,
+              "tp": 1583
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.2276,
+            "precision": 0.2658,
+            "recall": 0.5559,
+            "f1": 0.3596,
+            "confusion": {
+              "tn": 3925,
+              "fp": 906,
+              "fn": 262,
+              "tp": 328
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": 0.2977,
+            "recall": -0.0697,
+            "f1": 0.1624,
+            "selection_rate": 0.0311
+          }
+        }
+      },
+      "baseline_considered_rule": {
+        "label": "(c) Married & degree, or capital gain",
+        "threshold": null,
+        "test": {
+          "f1": 0.5832,
+          "precision": 0.6489,
+          "recall": 0.5296,
+          "pr_auc": 0.4548,
+          "roc_auc": 0.7205,
+          "accuracy": 0.8212
+        },
+        "f1_95ci": [
+          0.5695,
+          0.5967
+        ],
+        "confusion": {
+          "tn": 11333,
+          "fp": 1102,
+          "fn": 1809,
+          "tp": 2037
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.2406,
+            "precision": 0.6716,
+            "recall": 0.539,
+            "f1": 0.5981,
+            "confusion": {
+              "tn": 6746,
+              "fp": 858,
+              "fn": 1501,
+              "tp": 1755
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.097,
+            "precision": 0.5361,
+            "recall": 0.478,
+            "f1": 0.5054,
+            "confusion": {
+              "tn": 4587,
+              "fp": 244,
+              "fn": 308,
+              "tp": 282
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": 0.1355,
+            "recall": 0.061,
+            "f1": 0.0927,
+            "selection_rate": 0.1436
+          }
+        }
+      },
+      "hgb_main": {
+        "label": "HGB, main (FINAL)",
+        "threshold": 0.3738,
+        "test": {
+          "f1": 0.7235,
+          "precision": 0.691,
+          "recall": 0.7592,
+          "pr_auc": 0.8278,
+          "roc_auc": 0.9282,
+          "accuracy": 0.8629
+        },
+        "f1_95ci": [
+          0.7117,
+          0.7346
+        ],
+        "confusion": {
+          "tn": 11129,
+          "fp": 1306,
+          "fn": 926,
+          "tp": 2920
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.3331,
+            "precision": 0.6931,
+            "recall": 0.77,
+            "f1": 0.7295,
+            "confusion": {
+              "tn": 6494,
+              "fp": 1110,
+              "fn": 749,
+              "tp": 2507
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.1123,
+            "precision": 0.6782,
+            "recall": 0.7,
+            "f1": 0.6889,
+            "confusion": {
+              "tn": 4635,
+              "fp": 196,
+              "fn": 177,
+              "tp": 413
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": 0.0149,
+            "recall": 0.07,
+            "f1": 0.0406,
+            "selection_rate": 0.2208
+          }
+        },
+        "cv_mean": {
+          "f1": 0.7332,
+          "precision": 0.7012,
+          "recall": 0.7684,
+          "pr_auc": 0.8306,
+          "roc_auc": 0.9288,
+          "accuracy": 0.8654
+        },
+        "test_minus_cv": {
+          "f1": -0.0097,
+          "precision": -0.0102,
+          "recall": -0.0092,
+          "pr_auc": -0.0028,
+          "roc_auc": -0.0006,
+          "accuracy": -0.0025
+        }
+      },
+      "lr_main": {
+        "label": "Logistic regression, main",
+        "threshold": 0.3333,
+        "test": {
+          "f1": 0.6849,
+          "precision": 0.6294,
+          "recall": 0.7512,
+          "pr_auc": 0.7616,
+          "roc_auc": 0.9051,
+          "accuracy": 0.8367
+        },
+        "f1_95ci": [
+          0.6742,
+          0.6967
+        ],
+        "confusion": {
+          "tn": 10734,
+          "fp": 1701,
+          "fn": 957,
+          "tp": 2889
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.3631,
+            "precision": 0.634,
+            "recall": 0.7678,
+            "f1": 0.6945,
+            "confusion": {
+              "tn": 6161,
+              "fp": 1443,
+              "fn": 756,
+              "tp": 2500
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.1194,
+            "precision": 0.6012,
+            "recall": 0.6593,
+            "f1": 0.6289,
+            "confusion": {
+              "tn": 4573,
+              "fp": 258,
+              "fn": 201,
+              "tp": 389
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": 0.0328,
+            "recall": 0.1085,
+            "f1": 0.0656,
+            "selection_rate": 0.2437
+          }
+        },
+        "cv_mean": {
+          "f1": 0.6908,
+          "precision": 0.6369,
+          "recall": 0.7548,
+          "pr_auc": 0.7648,
+          "roc_auc": 0.905,
+          "accuracy": 0.8373
+        },
+        "test_minus_cv": {
+          "f1": -0.0059,
+          "precision": -0.0075,
+          "recall": -0.0036,
+          "pr_auc": -0.0032,
+          "roc_auc": 0.0001,
+          "accuracy": -0.0006
+        }
+      },
+      "hgb_no_capital": {
+        "label": "HGB, no_capital",
+        "threshold": 0.3174,
+        "test": {
+          "f1": 0.6688,
+          "precision": 0.5852,
+          "recall": 0.7803,
+          "pr_auc": 0.7178,
+          "roc_auc": 0.8937,
+          "accuracy": 0.8175
+        },
+        "f1_95ci": [
+          0.6573,
+          0.6804
+        ],
+        "confusion": {
+          "tn": 10308,
+          "fp": 2127,
+          "fn": 845,
+          "tp": 3001
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.4047,
+            "precision": 0.5932,
+            "recall": 0.8007,
+            "f1": 0.6815,
+            "confusion": {
+              "tn": 5816,
+              "fp": 1788,
+              "fn": 649,
+              "tp": 2607
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.1352,
+            "precision": 0.5375,
+            "recall": 0.6678,
+            "f1": 0.5956,
+            "confusion": {
+              "tn": 4492,
+              "fp": 339,
+              "fn": 196,
+              "tp": 394
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": 0.0557,
+            "recall": 0.1329,
+            "f1": 0.0859,
+            "selection_rate": 0.2695
+          }
+        },
+        "cv_mean": {
+          "f1": 0.6756,
+          "precision": 0.5904,
+          "recall": 0.7896,
+          "pr_auc": 0.7206,
+          "roc_auc": 0.8946,
+          "accuracy": 0.8174
+        },
+        "test_minus_cv": {
+          "f1": -0.0068,
+          "precision": -0.0052,
+          "recall": -0.0093,
+          "pr_auc": -0.0028,
+          "roc_auc": -0.0009,
+          "accuracy": 0.0001
+        }
+      },
+      "hgb_no_relationship": {
+        "label": "HGB, no_relationship",
+        "threshold": 0.3951,
+        "test": {
+          "f1": 0.7231,
+          "precision": 0.7078,
+          "recall": 0.7389,
+          "pr_auc": 0.8265,
+          "roc_auc": 0.9278,
+          "accuracy": 0.8663
+        },
+        "f1_95ci": [
+          0.7111,
+          0.7344
+        ],
+        "confusion": {
+          "tn": 11262,
+          "fp": 1173,
+          "fn": 1004,
+          "tp": 2842
+        },
+        "by_sex": {
+          "Male": {
+            "n": 10860,
+            "actual_positive_rate": 0.2998,
+            "selection_rate": 0.3215,
+            "precision": 0.7068,
+            "recall": 0.758,
+            "f1": 0.7315,
+            "confusion": {
+              "tn": 6580,
+              "fp": 1024,
+              "fn": 788,
+              "tp": 2468
+            }
+          },
+          "Female": {
+            "n": 5421,
+            "actual_positive_rate": 0.1088,
+            "selection_rate": 0.0965,
+            "precision": 0.7151,
+            "recall": 0.6339,
+            "f1": 0.6721,
+            "confusion": {
+              "tn": 4682,
+              "fp": 149,
+              "fn": 216,
+              "tp": 374
+            }
+          },
+          "gap_male_minus_female": {
+            "precision": -0.0083,
+            "recall": 0.1241,
+            "f1": 0.0594,
+            "selection_rate": 0.225
+          }
+        },
+        "cv_mean": {
+          "f1": 0.7294,
+          "precision": 0.7147,
+          "recall": 0.7447,
+          "pr_auc": 0.8288,
+          "roc_auc": 0.9275,
+          "accuracy": 0.8669
+        },
+        "test_minus_cv": {
+          "f1": -0.0063,
+          "precision": -0.0069,
+          "recall": -0.0058,
+          "pr_auc": -0.0023,
+          "roc_auc": 0.0003,
+          "accuracy": -0.0006
+        }
+      }
+    },
+    "figures": {
+      "test_f1_comparison": "results/figures/test_f1_comparison.png",
+      "test_by_sex": "results/figures/test_by_sex.png",
+      "test_confusion_final": "results/figures/test_confusion_final.png"
+    }
   }
 }

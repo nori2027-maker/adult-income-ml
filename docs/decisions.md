@@ -17,7 +17,7 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   If UCI ever changes the file, the run fails loudly instead of quietly
   producing different results.
 
-### D2. Use the official train/test split; the test set is used once — Planned (Phase 4)
+### D2. Use the official train/test split; the test set is used once — Implemented (Phase 4, see D23)
 - **Decision:** `adult.data` (32,561 rows) is the development set. `adult.test`
   (16,281 rows) is the held-out test set. Models, features, hyperparameters and the
   decision threshold are all fixed before the test set is touched, and it is
@@ -273,6 +273,38 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
     real-world use.
 
   Status: **Decided — HGB main.**
+
+### D23. Test-set evaluation protocol — Implemented (Phase 4)
+- **Decision:**
+  - The final model (HGB, main), its hyperparameters and its threshold were
+    fixed and committed to git (commit `83e5e2e`) before the test set was
+    used.
+  - `scripts/04_test_eval.py` contains no tuning code. It reads the frozen
+    hyperparameters and thresholds from `phase3_models`, re-fits each model
+    once on the full development set (32,561 rows), and scores it once on
+    `adult.test` (16,281 rows). The settings and their SHA-256 hash are saved
+    in `phase4_test.frozen_settings`.
+  - For comparison, the same test set also scores the three baselines,
+    logistic regression (main), HGB no_capital and HGB no_relationship.
+    They were not used to change the final model.
+  - Uncertainty: 95% percentile bootstrap intervals for F1 (1,000 resamples,
+    `random_state=42`, the same resamples for every method).
+- **Why:**
+  - Re-fitting on the full development set uses all available training data.
+    The thresholds were chosen for models trained on 80% of it, but the
+    test-vs-CV comparison below shows that they still transfer well.
+  - Freezing and hashing the settings makes it possible to check that nothing
+    was adjusted after seeing test results.
+  - Re-running the script reproduces the same numbers. "Used once" means that
+    no decision was made after looking at the test results.
+- **Result:** the final model reaches test F1 **0.724** (95% CI 0.712–0.735),
+  precision 0.691, recall 0.759, PR-AUC 0.828, ROC-AUC 0.928. This is 0.010
+  below its CV F1 (0.733), which fits the small optimism described in D20.
+  It is clearly above baseline (c) (0.583, CI 0.570–0.597) and logistic
+  regression (0.685, CI 0.674–0.697); none of the intervals overlap. The
+  male–female recall gap on the test set is +0.070 (CV: +0.076).
+  HGB no_relationship has the same overall F1 (0.723) but a larger recall gap
+  (+0.124), which confirms the D22 finding on unseen data.
 
 ### D19. Hyperparameters are tuned by CV PR-AUC — Implemented (Phase 3)
 - **Decision:** `GridSearchCV` with the same 5 folds, scoring
