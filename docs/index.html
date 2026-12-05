@@ -226,6 +226,13 @@
   <strong>no_capital</strong> (without capital gain and loss, which are arguably part of income
   itself), and <strong>no_relationship</strong> (without the column that almost reveals sex).
   Cross-validation results on the development set:</p>
+<p><strong>Not tried:</strong> random forests and neural networks were left out
+  before any training, not after testing them. A random forest is another tree
+  ensemble and on tables like this one rarely beats gradient boosting, while a
+  neural network needs much more tuning and is harder to explain, for little
+  expected gain on 32,561 rows of mostly categorical data. The two chosen models
+  already cover both ends of the trade-off: simple and transparent, or flexible
+  but harder to read.</p>
 <div class="table-scroll"><table id="tbl-models"></table></div>
 <p class="note">Thresholds and hyperparameters were tuned on the same folds, so these scores are
   slightly optimistic. The test set (section 7) gives the honest estimate. Fit time is the mean

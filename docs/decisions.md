@@ -220,6 +220,14 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
   interactions (for example, age × hours) and are usually strong on tabular data.
   The two models sit at different points on the accuracy vs.
   interpretability trade-off.
+- **Alternatives not tried:** random forests and neural networks were ruled
+  out before any training, on general grounds rather than measured results.
+  A random forest is another tree ensemble and rarely beats gradient boosting
+  on tabular data like this. A neural network needs much more tuning and is
+  harder to explain, for little expected gain on 32,561 rows of mostly
+  categorical data. Logistic regression and HGB already cover both ends of the
+  accuracy vs. interpretability trade-off. (Added after Phase 6 at the
+  author's request. Nothing else changed.)
 - **Details:** HGB uses the same one-hot preprocessing as logistic regression
   (without scaling) so missing and unseen categories are handled the same way
   in both models (D5, D18). HGB's `early_stopping` is turned off so that the
