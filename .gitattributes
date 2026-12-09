@@ -1,0 +1,5 @@
+# Keep the raw UCI files byte-for-byte as downloaded (no line-ending
+# conversion), so their pinned SHA-256 checksums match after any clone.
+data/raw/adult.data  -text
+data/raw/adult.test  -text
+data/raw/adult.names -text

@@ -27,7 +27,12 @@ Status: **Implemented** = in the code now; **Planned** = agreed, implemented in 
 ### D1. Data source and integrity checks — Implemented (Phase 0)
 - **Decision:** Download the UCI Adult dataset (id 2, CC BY 4.0) from
   `https://archive.ics.uci.edu/static/public/2/adult.zip` with a script.
-  Raw files are not committed (`data/raw/` is git-ignored). The SHA-256 of each
+  The raw files are committed in `data/raw/`, unchanged, because the assignment
+  asks for the evaluation data to be included in the submission (CC BY 4.0
+  allows this with attribution). `.gitattributes` turns off line-ending
+  conversion for them, so the bytes stay the same after any clone. If the
+  files are present, the script skips the download and only checks them;
+  `--force` downloads them again. The SHA-256 of each
   extracted file is pinned in `src/adult_ml/config.py`. A mismatch stops the run.
 - **Why:** Anyone can rebuild the exact same input with one command. The checksum
   makes sure every number on the web page was computed from the same bytes.

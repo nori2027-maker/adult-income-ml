@@ -26,7 +26,7 @@ results/             metrics.json (every number), figures/ (every plot),
 docs/index.html      the public web page (reads results/metrics.json)
 docs/decisions.md    every design decision and the reason for it
 index.html           redirects the site root to docs/
-data/raw/            downloaded data (not committed)
+data/raw/            the UCI Adult data files (adult.data, adult.test, adult.names)
 ```
 
 ## Reproducing every number and figure
@@ -137,8 +137,12 @@ out-of-range values, unseen categories and `"?"` is described in
   Learning Repository, dataset 2, licensed CC BY 4.0.
 - Development set: `adult.data`. Held-out test set: `adult.test`, used only
   once, for the final evaluation.
-- The raw files are not committed. Step 3 downloads them and checks their
-  SHA-256 hashes.
+- The data files are included in this repository, unchanged, in `data/raw/`
+  (source: UCI Machine Learning Repository; license: CC BY 4.0).
+  `adult.names` is UCI's description of the dataset.
+- Step 3 does not download them again when they are present. It only checks
+  their SHA-256 hashes. To download them again from UCI, delete the files or
+  run `python scripts/00_download_data.py --force`.
 
 No API keys or other secrets are needed or stored in this repository.
 

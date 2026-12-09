@@ -1,5 +1,9 @@
-# Raw data is downloaded by scripts/00_download_data.py, not committed
-data/raw/
+# Raw data: the three UCI files are committed (evaluation data is part of the
+# submission); anything else in data/raw/ stays out of git
+data/raw/*
+!data/raw/adult.data
+!data/raw/adult.test
+!data/raw/adult.names
 
 # Local editor/assistant settings
 .claude/
