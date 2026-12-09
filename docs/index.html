@@ -99,8 +99,9 @@
       <a href="#failures">9. Where it fails</a>
       <a href="#fairness">10. Fairness by sex</a>
       <a href="#errors">11. Error handling</a>
-      <a href="#limitations">12. Limitations</a>
-      <a href="#reproduce">13. Reproduce</a>
+      <a href="#conclusion">12. Conclusion</a>
+      <a href="#limitations">13. Limitations</a>
+      <a href="#reproduce">14. Reproduce</a>
     </nav>
   </div>
 </header>
@@ -431,7 +432,24 @@
   downloaded data does not match its pinned checksum or schema.</p>
 
 <!-- 12 -->
-<h2 id="limitations">12. Limitations</h2>
+<h2 id="conclusion">12. Conclusion</h2>
+<p>The final model, gradient boosting on the main features, reaches F1
+  <span data-v="phase4_test/results/hgb_main/test/f1" data-f="f4"></span> (95% CI
+  <span data-v="phase4_test/results/hgb_main/f1_95ci/0" data-f="f3"></span>–<span data-v="phase4_test/results/hgb_main/f1_95ci/1" data-f="f3"></span>)
+  on the held-out test set and finds
+  <span data-v="phase4_test/results/hgb_main/test/recall" data-f="pct1"></span> of actual high earners.
+  That is <span data-v="=final_minus_rule_c" data-f="f4"></span> higher than the best non-AI rule (F1
+  <span data-v="phase4_test/results/baseline_considered_rule/test/f1" data-f="f4"></span>), and the two
+  confidence intervals do not overlap. We kept <code>relationship</code> even though it almost reveals sex,
+  because removing it widened the recall gap between men and women (test:
+  <span data-v="phase4_test/results/hgb_main/by_sex/gap_male_minus_female/recall" data-f="sf4"></span> with it vs.
+  <span data-v="phase4_test/results/hgb_no_relationship/by_sex/gap_male_minus_female/recall" data-f="sf4"></span> without).
+  The main limits are that the data is from 1994, the model shows correlation rather than causation, it
+  often misses high earners with an atypical profile, and using a near-proxy for sex may be unacceptable
+  in regulated decisions.</p>
+
+<!-- 13 -->
+<h2 id="limitations">13. Limitations</h2>
 <ul>
   <li><strong>Old data.</strong> This is the 1994 U.S. Census (Current Population Survey). Wages, the
     $50K threshold in real terms, occupations and family structures have all changed. The model should
@@ -451,8 +469,8 @@
     roughly equally costly. A real application with different costs should choose its own threshold.</li>
 </ul>
 
-<!-- 13 -->
-<h2 id="reproduce">13. Reproduce</h2>
+<!-- 14 -->
+<h2 id="reproduce">14. Reproduce</h2>
 <p>Every number on this page is read from <code>results/metrics.json</code>, and every figure is in
   <code>results/figures/</code>. Both are written only by the scripts. With Python 3.12:</p>
 <pre>pip install -r requirements.txt
